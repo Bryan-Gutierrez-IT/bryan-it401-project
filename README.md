@@ -1,8 +1,8 @@
 # BryghtCentral
 
-**Student:** Bryan Gutierrez  
-**Course:** IT401 — Web Intelligence  
-**Assignment:** A5 — Expanding the Web Intelligence Application with Intelligence Generation
+**Student:** Bryan Gutierrez
+**Course:** IT401 — Web Intelligence
+**Assignment:** A6 — Expanding the Web Intelligence Application with Intelligence System Support
 
 ---
 
@@ -16,11 +16,14 @@ The application has grown across the IT401 assignments:
 - **A2:** Added external information acquisition using an API and web scraping.
 - **A3:** Added MySQL persistence, SQLAlchemy models, database migrations, and CRUD functionality.
 - **A4:** Added information retrieval through keyword search, Boolean filtering, relevance ranking, sorting, pagination, search telemetry, and retrieval evaluation.
-- **A5:** Adds retrieval-augmented lifecycle recommendations using Gemini, structured output, validation, generated-result persistence, and intelligence history.
+- **A5:** Added retrieval-augmented lifecycle recommendations using Gemini, structured output, validation, generated-result persistence, and intelligence history.
+- **A6:** Adds human-centered decision support with explainable recommendations, alternatives, tradeoff comparison, confidence communication, user decisions, feedback, and decision telemetry.
 
 BryghtCentral is intended for IT support technicians, administrators, and other technical staff who need to quickly determine software lifecycle status and locate useful support information.
 
 The A5 intelligence system builds on A4 retrieval by using retrieved lifecycle records as bounded context for a validated lifecycle recommendation. BryghtCentral now moves beyond finding information and generates new, grounded intelligence from retrieved evidence.
+
+A6 extends the validated A5 recommendation into a human-centered Decision Support System. The application now explains why a recommendation was produced, presents two alternatives, compares benefits and tradeoffs, communicates confidence and uncertainty, allows the user to accept, reject, or choose an alternative, and records decision feedback for later evaluation.
 
 ---
 
@@ -64,6 +67,19 @@ BryghtCentral currently includes:
 - Generated-intelligence persistence
 - Intelligence History interface
 - Empty-context and AI-service error handling
+- Dedicated Decision Support interface
+- Recommendation explanation and rationale
+- Retrieved supporting evidence
+- Confidence and uncertainty explanation
+- Two alternative decision options
+- Benefit and risk/tradeoff comparison
+- Human accept, reject, or alternative selection
+- 1–5 usefulness ratings
+- Optional user comments
+- Decision telemetry persistence
+- Intelligence History → Decision Support navigation
+- Latest-result Decision Support landing route
+- Graceful A6 validation and failure handling
 
 ---
 
@@ -172,7 +188,7 @@ Database credentials are stored in a local `.env` file and are not committed to 
 
 # Database Schema
 
-A5 uses three primary SQLAlchemy models.
+A6 uses four primary SQLAlchemy models.
 
 ---
 
@@ -180,7 +196,7 @@ A5 uses three primary SQLAlchemy models.
 
 **Table:** `lifecycle_records`
 
-**Purpose:**  
+**Purpose:**
 Stores lifecycle information acquired from endoflife.date.
 
 | Attribute | Purpose |
@@ -221,7 +237,7 @@ When lifecycle data is synchronized again, existing records are updated rather t
 
 **Table:** `search_events`
 
-**Purpose:**  
+**Purpose:**
 Stores basic telemetry for completed searches.
 
 | Attribute | Purpose |
@@ -261,6 +277,29 @@ Stores successfully validated lifecycle intelligence generated from retrieved Br
 | `created_at` | Database creation timestamp |
 
 Only successful, validated generations are stored. Failed or empty-context requests are not persisted.
+
+---
+
+## DecisionFeedback
+
+**Table:** `decision_feedback`
+
+**Purpose:**
+Stores the human decision and feedback associated with a generated intelligence result.
+
+| Attribute | Purpose |
+|---|---|
+| `id` | Primary key |
+| `intelligence_result_id` | Foreign key to the A5 `intelligence_results` record |
+| `recommendation_shown` | Recommendation displayed to the user |
+| `confidence_shown` | Confidence level displayed during the decision |
+| `decision_action` | `accept`, `reject`, or `alternative` |
+| `selected_option` | Recommendation or alternative selected by the user |
+| `usefulness_rating` | Optional usefulness rating from 1 to 5 |
+| `feedback_text` | Optional user comment |
+| `decided_at` | Decision timestamp |
+
+The foreign-key relationship preserves the connection between the generated A5 intelligence and the human response recorded during A6.
 
 ---
 
@@ -1360,6 +1399,187 @@ templates/intelligence_history.html
 
 ---
 
+# A6 Decision Support
+
+A6 transforms the validated A5 lifecycle recommendation into a human-centered Decision Support System. The goal is not to replace human judgment, but to organize evidence, alternatives, tradeoffs, confidence, and feedback so an IT professional can make a better-informed lifecycle decision.
+
+## Decision Problem
+
+```text
+What should an IT professional do with this software release?
+```
+
+Possible actions include KEEP, UPGRADE, REPLACE, or INVESTIGATE. A6 does not replace the A5 intelligent feature; it extends it.
+
+## Target User
+
+The target user is an IT support technician, system administrator, or other technical staff member responsible for software lifecycle decisions. The user may continue using a release, plan an upgrade, replace a product, or investigate missing information before acting.
+
+---
+
+# A6 Decision Workflow
+
+```text
+User Request
+    ↓
+Retrieve Relevant Lifecycle Information
+    ↓
+Build Bounded Context
+    ↓
+Generate A5 Intelligence
+    ↓
+Validate Recommendation
+    ↓
+Explain Recommendation
+    ↓
+Present Alternatives
+    ↓
+Compare Benefits and Tradeoffs
+    ↓
+Communicate Confidence
+    ↓
+User Decision
+    ↓
+Record Feedback and Telemetry
+```
+
+A5 remains responsible for retrieval and intelligence generation. A6 adds the decision-support layer after generation.
+
+---
+
+# Recommendation Explanation
+
+Every A6 recommendation is presented with the primary recommendation, generated summary, user request, rationale, retrieved supporting records, evidence text, known limitations, and confidence explanation.
+
+For the tested Chrome 154 result:
+
+```text
+Recommendation: UPGRADE
+Confidence: HIGH
+Supporting evidence: Record #25
+Google Chrome 154
+Maintained: False
+End of Life: True
+EOL Date: 2026-10-06
+```
+
+This avoids unexplained or black-box recommendations.
+
+---
+
+# Explainability
+
+BryghtCentral answers three questions: why was this recommended, which retrieved information supports it, and which factors influenced the result. For Chrome 154, the visible factors include the EOL date, `Maintained: False`, supporting Record #25, and the limitation that the latest version and latest release date were unknown in the retrieved context.
+
+---
+
+# Alternatives
+
+For an `UPGRADE` recommendation, A6 presents:
+
+```text
+Primary: UPGRADE
+Alternative 1: KEEP TEMPORARILY
+Alternative 2: INVESTIGATE
+```
+
+The alternatives are deterministic decision-support options derived from the validated A5 recommendation rather than new unsupported AI-generated facts.
+
+---
+
+# Option Comparison and Tradeoffs
+
+| Option | Fit | Benefit | Risk / Tradeoff |
+|---|---|---|---|
+| UPGRADE | Strong | Addresses the identified lifecycle issue | Requires compatibility testing and deployment planning |
+| KEEP TEMPORARILY | Lower | Avoids immediate operational change | Continues using the release identified as needing an upgrade |
+| INVESTIGATE | Conditional | Allows compatibility and deployment information to be gathered | Delays corrective action |
+
+The comparison view helps the user understand consequences rather than simply accept the first recommendation.
+
+---
+
+# Confidence and Uncertainty
+
+A6 continues using the A5 confidence labels `high`, `medium`, and `low`. Confidence describes evidence quality rather than a mathematical probability. High means clear and consistent evidence, medium means useful evidence with gaps, and low means limited or incomplete evidence.
+
+---
+
+# Human Control
+
+The user may accept the recommendation, reject it, select an alternative, rate usefulness from 1 to 5, and provide an optional comment. The interface explicitly states that BryghtCentral provides decision support and the final action remains with the user.
+
+---
+
+# User Feedback
+
+Tested decision paths included:
+
+```text
+Accept → UPGRADE → usefulness 5/5
+Choose Alternative → INVESTIGATE → usefulness 4/5
+Reject → REJECTED → usefulness 2/5
+```
+
+A later browser test recorded Decision Event #5 with an ACCEPT decision, selected option UPGRADE, usefulness 5/5, and the comment: `The supporting evidence and comparison made the upgrade recommendation clear.`
+
+---
+
+# Decision Telemetry
+
+Decision telemetry is stored in `decision_feedback`. Recorded fields include intelligence result ID, recommendation shown, confidence displayed, user decision, selected option, usefulness rating, optional feedback, and decision timestamp. This data could later identify frequently rejected recommendations, preferred alternatives, low-usefulness recommendations, missing information, and confidence labels that do not align with user decisions.
+
+---
+
+# A6 Reliability and Error Handling
+
+Tested cases include missing intelligence results, invalid decision actions, missing alternatives, usefulness ratings outside 1–5, feedback longer than 1000 characters, and unknown Decision Support result IDs. `/decision-support/999999` returned HTTP 404 with a friendly error message. A5 reliability for missing API keys, provider failures, timeouts, empty context, invalid output, and database errors remains active.
+
+---
+
+# A6 Evaluation and Reflection
+
+The Chrome 154 example produced a clear `UPGRADE` recommendation supported by a retrieved end-of-life record, visible rationale, and a stated limitation. A6 adds value because the user can compare alternatives before deciding. All three required decision paths were tested successfully, and usefulness ratings, optional comments, and timestamps were persisted.
+
+Current limitations include rule-based alternatives, no direct retrieval of candidate replacement releases, categorical rather than numeric confidence, stored feedback that does not yet adapt future recommendations, a lifecycle dataset focused mainly on macOS and Chrome, no authenticated user identity in decision telemetry, and no long-term outcome tracking.
+
+---
+
+# A6 Application Organization
+
+```text
+routes/decision_support.py
+    Decision Support GET/POST routes
+    Latest-result redirect
+    Form processing
+
+services/decision_support.py
+    Decision package
+    Deterministic alternatives
+    Tradeoff comparison
+    Confidence explanation
+
+services/decision_feedback_service.py
+    Decision validation
+    Rating/comment validation
+    Feedback persistence
+
+models/decision_feedback.py
+    Decision-feedback database model
+
+templates/decision_support.html
+    Recommendation
+    Explanation
+    Evidence
+    Alternatives
+    Comparison
+    Confidence
+    Human decision form
+    Telemetry history
+```
+
+---
+
 # Reliability and Error Handling
 
 BryghtCentral handles common search and intelligence-generation failures gracefully.
@@ -1570,23 +1790,36 @@ bryan-it401-project/
 │   ├── script.py.mako
 │   └── versions/
 │       ├── 0772cbdf46e6_create_lifecycle_records_table.py
-│       └── 4dece5aa8ef5_create_search_events_table.py
+│       ├── 4dece5aa8ef5_create_search_events_table.py
+│       ├── 73081e72c1ee_create_intelligence_results_table.py
+│       └── 15fd1e3b8b4e_create_decision_feedback_table.py
 │
 ├── models/
 │   ├── __init__.py
 │   ├── lifecycle.py
-│   └── search_event.py
+│   ├── search_event.py
+│   ├── intelligence_result.py
+│   └── decision_feedback.py
 │
 ├── routes/
 │   ├── main.py
 │   ├── lifecycle_records.py
-│   └── search.py
+│   ├── search.py
+│   ├── intelligence.py
+│   └── decision_support.py
 │
 ├── services/
 │   ├── lifecycle_api.py
 │   ├── apple_scraper.py
 │   ├── lifecycle_persistence.py
-│   └── search_service.py
+│   ├── search_service.py
+│   ├── context_builder.py
+│   ├── prompts.py
+│   ├── intelligence_service.py
+│   ├── intelligence_validator.py
+│   ├── intelligence_persistence.py
+│   ├── decision_support.py
+│   └── decision_feedback_service.py
 │
 ├── templates/
 │   ├── base.html
@@ -1596,7 +1829,10 @@ bryan-it401-project/
 │   ├── stored_releases.html
 │   ├── lifecycle_form.html
 │   ├── search.html
-│   └── search_history.html
+│   ├── search_history.html
+│   ├── intelligence.html
+│   ├── intelligence_history.html
+│   └── decision_support.html
 │
 └── static/
     ├── style.css
@@ -1728,10 +1964,10 @@ git clone <repository-url>
 cd bryan-it401-project
 ```
 
-Switch to the A5 branch if necessary:
+Switch to the A6 branch if necessary:
 
 ```bash
-git switch bryan-it401-a5
+git switch bryan-it401-a6
 ```
 
 ---
@@ -1876,6 +2112,8 @@ flask db upgrade
 
 A4 added the `search_events` table through a migration. A5 adds the `intelligence_results` table through `73081e72c1ee_create_intelligence_results_table.py`.
 
+A6 adds the `decision_feedback` table through `15fd1e3b8b4e_create_decision_feedback_table.py`.
+
 ---
 
 # Running the Application
@@ -1904,6 +2142,8 @@ Primary routes include:
  /search-history
  /intelligence
  /intelligence-history
+ /decision-support
+ /decision-support/<int:result_id>
 ```
 
 ---
@@ -2010,6 +2250,46 @@ A zero-result retrieval blocks generation and explains that no context was avail
 ![A5 Intelligence History](static/screenshots/a5-intelligence-history.png)
 
 The Intelligence History interface displays persisted generated results and supporting evidence.
+
+---
+
+## A6 Recommendation Interface and Confidence
+
+![A6 Recommendation Interface](static/screenshots/a6-recommendation-interface.png)
+
+The Decision Support interface presents the primary recommendation, generated summary, user request, and visible confidence level.
+
+---
+
+## A6 Alternatives and Comparison
+
+![A6 Alternatives and Comparison](static/screenshots/a6-alternatives-comparison.png)
+
+The interface presents the recommended action plus two alternatives and compares benefit, risk/tradeoff, evidence, and fit.
+
+---
+
+## A6 Feedback Interface
+
+![A6 Feedback Interface](static/screenshots/a6-feedback-interface.png)
+
+The human-decision interface allows the user to accept, reject, choose an alternative, rate usefulness, and provide optional comments.
+
+---
+
+## A6 Saved Decision
+
+![A6 Saved Decision](static/screenshots/a6-feedback-saved.png)
+
+A successful submission confirms that the decision and feedback were recorded.
+
+---
+
+## A6 Decision Telemetry
+
+![A6 Decision Telemetry](static/screenshots/a6-decision-telemetry.png)
+
+Stored telemetry displays recommendation, confidence, decision action, selected option, usefulness rating, feedback, and timestamp.
 
 ---
 
@@ -2178,69 +2458,7 @@ Known limitations include:
 
 # Future Work
 
-A6 will evolve the A5 recommendation feature into decision support. The current system explains what the retrieved lifecycle evidence suggests; A6 can add alternatives, tradeoffs, user override, feedback, and decision-oriented presentation.
-
-Potential A6 improvements include:
-
-- Compare KEEP, UPGRADE, REPLACE, and INVESTIGATE alternatives
-- Show tradeoffs and missing evidence
-- Allow the user to accept, reject, or override a recommendation
-- Record recommendation usefulness feedback
-- Improve evaluation of generated intelligence
-- Use broader retrieval when an exact-version search lacks comparison records
-
-
-Future modules can build intelligent behavior on top of the A4 retrieval foundation.
-
-Potential improvements include:
-
-## Semantic Search
-
-Use embeddings or another semantic representation so conceptually related queries can match even when they do not use the same words.
-
-## Search Suggestions
-
-Recommend alternate queries when a search produces few or no results.
-
-## Autocomplete
-
-Use existing stored products, versions, and search-history terms to suggest queries while the user types.
-
-## Typo Tolerance
-
-Handle small misspellings and spelling variations.
-
-## Full-Text Indexing
-
-Use MySQL full-text indexes if the database grows large enough that wildcard matching becomes inefficient.
-
-## Personalized Ranking
-
-Use user role, device environment, or previous interactions to prioritize relevant records.
-
-## Search Interaction Telemetry
-
-Record:
-
-- Result selected
-- Selected result rank
-- Time to selection
-- Query reformulation
-- Abandoned searches
-
-## Recommendations
-
-Use stored information, search context, lifecycle status, and telemetry to recommend:
-
-- Software upgrades
-- Devices requiring attention
-- Unsupported products
-- Replacement priorities
-- Appropriate software versions
-
-## Retrieval-Augmented Intelligence
-
-A5 now implements retrieval-augmented lifecycle recommendations using retrieved BryghtCentral records as grounded context. A6 can extend this foundation into explicit decision support.
+After deployment, BryghtCentral could continue improving the Decision Support System by retrieving supported upgrade candidates for direct comparison, using feedback to evaluate usefulness over time, tracking whether selected actions were completed, adding authenticated roles, adding aggregate telemetry metrics, comparing acceptance rate and rating by recommendation type, adding configurable organizational criteria, improving confidence calibration, expanding beyond macOS and Chrome, and adding semantic retrieval and typo tolerance. Human override and transparent evidence should remain central as the system becomes more advanced.
 
 ---
 
@@ -2279,9 +2497,10 @@ A2 — Information Acquisition                Complete
 A3 — Information Persistence                Complete
 A4 — Search and Information Retrieval       Complete
 A5 — Intelligence Generation                Complete
+A6 — Intelligent Decision Support           Complete
 ```
 
-BryghtCentral now supports the full information flow developed through the first five application assignments:
+BryghtCentral now supports the full information flow developed through the first six application assignments:
 
 ```text
 Acquire
@@ -2300,7 +2519,15 @@ Validate
    ↓
 Persist Generated Result
    ↓
+Explain
+   ↓
+Compare Alternatives
+   ↓
+Human Decision
+   ↓
+Record Feedback
+   ↓
 Present
 ```
 
-This A5 intelligence foundation prepares BryghtCentral for A6 decision support.
+A6 completes BryghtCentral's human-centered decision-support layer by connecting validated intelligence to explanation, comparison, user choice, and persistent feedback.

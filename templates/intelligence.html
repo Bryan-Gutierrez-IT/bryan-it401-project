@@ -283,12 +283,23 @@ Lifecycle Intelligence | BryghtCentral
 
             </div>
 
-            <a
-                href="{{ url_for('intelligence_history') }}"
-                class="secondary-button"
-            >
-                View History
-            </a>
+            <div class="intelligence-success-actions">
+
+                <a
+                    href="{{ url_for('decision_support_page', result_id=stored_result_id) }}"
+                    class="primary-button"
+                >
+                    Open Decision Support
+                </a>
+
+                <a
+                    href="{{ url_for('intelligence_history') }}"
+                    class="secondary-button"
+                >
+                    View History
+                </a>
+
+            </div>
 
         </div>
 

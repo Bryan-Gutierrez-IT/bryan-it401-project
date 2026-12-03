@@ -1,0 +1,1035 @@
+{% extends "base.html" %}
+
+{% block title %}
+Decision Support | BryghtCentral
+{% endblock %}
+
+{% block content %}
+
+<section class="decision-page">
+
+    <div class="decision-header">
+
+        <div>
+            <p class="decision-eyebrow">
+                HUMAN-CENTERED DECISION SUPPORT
+            </p>
+
+            <h1>
+                Decision Support
+            </h1>
+
+            <p class="decision-subtitle">
+                Review the recommendation,
+                supporting evidence,
+                alternatives, tradeoffs,
+                and uncertainty before
+                making a final decision.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('intelligence_history') }}"
+            class="decision-history-link"
+        >
+            Intelligence History
+        </a>
+
+    </div>
+
+
+    {% if error %}
+
+        <div class="decision-alert decision-alert-error">
+
+            <strong>
+                Decision Support Unavailable
+            </strong>
+
+            <p>
+                {{ error }}
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    {% if saved %}
+
+        <div class="decision-alert decision-alert-success">
+
+            <strong>
+                Decision Saved
+            </strong>
+
+            <p>
+                Your decision and feedback
+                were recorded successfully.
+
+                {% if saved_feedback_id %}
+                    Decision event
+                    #{{ saved_feedback_id }}.
+                {% endif %}
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    {% if save_error %}
+
+        <div class="decision-alert decision-alert-error">
+
+            <strong>
+                Decision Not Saved
+            </strong>
+
+            <p>
+                {{ save_error }}
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    {% if decision %}
+
+        <!-- =====================================
+             PRIMARY RECOMMENDATION
+        ====================================== -->
+
+        <section class="decision-section">
+
+            <div class="decision-section-heading">
+
+                <div>
+                    <p class="decision-section-label">
+                        PRIMARY RECOMMENDATION
+                    </p>
+
+                    <h2>
+                        What should we do?
+                    </h2>
+                </div>
+
+            </div>
+
+
+            <div class="decision-primary-card">
+
+                <div class="decision-primary-top">
+
+                    <div>
+
+                        <span class="decision-recommendation-badge">
+                            {{ decision.recommendation }}
+                        </span>
+
+                        <h3>
+                            {{ decision.summary }}
+                        </h3>
+
+                    </div>
+
+
+                    <div
+                        class="
+                            decision-confidence
+                            decision-confidence-{{ decision.confidence }}
+                        "
+                    >
+
+                        <span>
+                            Confidence
+                        </span>
+
+                        <strong>
+                            {{ decision.confidence | upper }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="decision-request">
+
+                    <span>
+                        User request
+                    </span>
+
+                    <p>
+                        {{ decision.user_request }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             EXPLANATION
+        ====================================== -->
+
+        <section class="decision-section">
+
+            <div class="decision-section-heading">
+
+                <div>
+                    <p class="decision-section-label">
+                        EXPLAINABILITY
+                    </p>
+
+                    <h2>
+                        Why was this recommended?
+                    </h2>
+                </div>
+
+            </div>
+
+
+            <div class="decision-grid-two">
+
+                <div class="decision-panel">
+
+                    <h3>
+                        Factors That Influenced
+                        the Recommendation
+                    </h3>
+
+                    {% if decision.rationale %}
+
+                        <ul class="decision-list">
+
+                            {% for item in decision.rationale %}
+
+                                <li>
+                                    {{ item }}
+                                </li>
+
+                            {% endfor %}
+
+                        </ul>
+
+                    {% else %}
+
+                        <p class="decision-muted">
+                            No rationale was available.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="decision-panel">
+
+                    <h3>
+                        Confidence & Uncertainty
+                    </h3>
+
+                    <div
+                        class="
+                            decision-confidence-summary
+                            decision-confidence-{{ decision.confidence }}
+                        "
+                    >
+
+                        <strong>
+                            {{ decision.confidence | upper }}
+                            CONFIDENCE
+                        </strong>
+
+                    </div>
+
+                    <p>
+                        {{
+                            decision.confidence_info.message
+                        }}
+                    </p>
+
+                    <p class="decision-muted">
+                        {{
+                            decision.confidence_info.detail
+                        }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             SUPPORTING EVIDENCE
+        ====================================== -->
+
+        <section class="decision-section">
+
+            <div class="decision-section-heading">
+
+                <div>
+                    <p class="decision-section-label">
+                        RETRIEVED EVIDENCE
+                    </p>
+
+                    <h2>
+                        What information supports it?
+                    </h2>
+                </div>
+
+            </div>
+
+
+            {% if decision.supporting_items %}
+
+                <div class="decision-evidence-grid">
+
+                    {% for item in decision.supporting_items %}
+
+                        <article class="decision-evidence-card">
+
+                            <div class="decision-evidence-top">
+
+                                <span>
+                                    Record #{{ item.record_id }}
+                                </span>
+
+                                <span>
+                                    {{ item.source }}
+                                </span>
+
+                            </div>
+
+
+                            <h3>
+                                {{ item.product }}
+                                {{ item.version }}
+                            </h3>
+
+
+                            <p>
+                                {{ item.evidence }}
+                            </p>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="decision-alert decision-alert-warning">
+
+                    <strong>
+                        Supporting Evidence Missing
+                    </strong>
+
+                    <p>
+                        This recommendation does not
+                        currently contain supporting
+                        record details.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+
+            {% if decision.limitations %}
+
+                <div class="decision-limitations">
+
+                    <h3>
+                        Known Limitations
+                    </h3>
+
+                    <ul class="decision-list">
+
+                        {% for limitation in decision.limitations %}
+
+                            <li>
+                                {{ limitation }}
+                            </li>
+
+                        {% endfor %}
+
+                    </ul>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- =====================================
+             OPTIONS
+        ====================================== -->
+
+        <section class="decision-section">
+
+            <div class="decision-section-heading">
+
+                <div>
+                    <p class="decision-section-label">
+                        ALTERNATIVES
+                    </p>
+
+                    <h2>
+                        Other options to consider
+                    </h2>
+
+                    <p>
+                        Alternatives are derived from
+                        the validated recommendation
+                        and are provided so the user
+                        can compare tradeoffs before
+                        deciding.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="decision-option-grid">
+
+                {% for option in decision.comparison_options %}
+
+                    <article
+                        class="
+                            decision-option-card
+                            {% if option.is_primary %}
+                                decision-option-primary
+                            {% endif %}
+                        "
+                    >
+
+                        <div class="decision-option-header">
+
+                            <div>
+
+                                <span class="decision-option-role">
+                                    {{ option.role }}
+                                </span>
+
+                                <h3>
+                                    {{ option.label }}
+                                </h3>
+
+                            </div>
+
+
+                            <span class="decision-fit-badge">
+                                {{ option.fit }}
+                            </span>
+
+                        </div>
+
+
+                        <div class="decision-option-detail">
+
+                            <span>
+                                Benefit
+                            </span>
+
+                            <p>
+                                {{ option.benefit }}
+                            </p>
+
+                        </div>
+
+
+                        <div class="decision-option-detail">
+
+                            <span>
+                                Risk / Tradeoff
+                            </span>
+
+                            <p>
+                                {{ option.risk }}
+                            </p>
+
+                        </div>
+
+
+                        <div class="decision-option-detail">
+
+                            <span>
+                                Evidence
+                            </span>
+
+                            <p>
+                                {{ option.evidence }}
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             COMPARISON TABLE
+        ====================================== -->
+
+        <section class="decision-section">
+
+            <div class="decision-section-heading">
+
+                <div>
+                    <p class="decision-section-label">
+                        COMPARISON
+                    </p>
+
+                    <h2>
+                        Compare the options
+                    </h2>
+                </div>
+
+            </div>
+
+
+            <div class="decision-table-wrap">
+
+                <table class="decision-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>
+                                Option
+                            </th>
+
+                            <th>
+                                Fit
+                            </th>
+
+                            <th>
+                                Benefit
+                            </th>
+
+                            <th>
+                                Risk / Tradeoff
+                            </th>
+
+                            <th>
+                                Evidence
+                            </th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for option in decision.comparison_options %}
+
+                            <tr
+                                {% if option.is_primary %}
+                                    class="decision-table-primary"
+                                {% endif %}
+                            >
+
+                                <td>
+
+                                    <strong>
+                                        {{ option.label }}
+                                    </strong>
+
+                                    {% if option.is_primary %}
+
+                                        <span class="decision-table-recommended">
+                                            Recommended
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ option.fit }}
+                                </td>
+
+                                <td>
+                                    {{ option.benefit }}
+                                </td>
+
+                                <td>
+                                    {{ option.risk }}
+                                </td>
+
+                                <td>
+                                    {{ option.evidence }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             HUMAN DECISION
+        ====================================== -->
+
+        <section
+            class="decision-section"
+            id="your-decision"
+        >
+
+            <div class="decision-section-heading">
+
+                <div>
+                    <p class="decision-section-label">
+                        HUMAN DECISION
+                    </p>
+
+                    <h2>
+                        You make the final choice
+                    </h2>
+
+                    <p>
+                        BryghtCentral provides
+                        decision support.
+                        The final action remains
+                        with the user.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <form
+                method="POST"
+                class="decision-feedback-form"
+            >
+
+                <fieldset>
+
+                    <legend>
+                        What would you like to do?
+                    </legend>
+
+
+                    <label class="decision-choice">
+
+                        <input
+                            type="radio"
+                            name="decision_action"
+                            value="accept"
+                            required
+                        >
+
+                        <span>
+
+                            <strong>
+                                Accept Recommendation
+                            </strong>
+
+                            <small>
+                                Proceed with
+                                {{ decision.recommendation }}.
+                            </small>
+
+                        </span>
+
+                    </label>
+
+
+                    <label class="decision-choice">
+
+                        <input
+                            type="radio"
+                            name="decision_action"
+                            value="reject"
+                            required
+                        >
+
+                        <span>
+
+                            <strong>
+                                Reject Recommendation
+                            </strong>
+
+                            <small>
+                                Do not proceed with
+                                the recommended action.
+                            </small>
+
+                        </span>
+
+                    </label>
+
+
+                    <label class="decision-choice">
+
+                        <input
+                            type="radio"
+                            name="decision_action"
+                            value="alternative"
+                            required
+                        >
+
+                        <span>
+
+                            <strong>
+                                Choose an Alternative
+                            </strong>
+
+                            <small>
+                                Select another option
+                                from the comparison.
+                            </small>
+
+                        </span>
+
+                    </label>
+
+                </fieldset>
+
+
+                <div class="decision-form-group">
+
+                    <label for="selected_option">
+                        Alternative
+                    </label>
+
+                    <select
+                        id="selected_option"
+                        name="selected_option"
+                    >
+
+                        <option value="">
+                            Select an alternative
+                        </option>
+
+                        {% for option in decision.alternatives %}
+
+                            <option value="{{ option.label }}">
+                                {{ option.label }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <small>
+                        Only required when
+                        "Choose an Alternative"
+                        is selected.
+                    </small>
+
+                </div>
+
+
+                <div class="decision-form-group">
+
+                    <label for="usefulness_rating">
+                        Recommendation Usefulness
+                    </label>
+
+                    <select
+                        id="usefulness_rating"
+                        name="usefulness_rating"
+                    >
+
+                        <option value="">
+                            Optional rating
+                        </option>
+
+                        <option value="5">
+                            5 — Very useful
+                        </option>
+
+                        <option value="4">
+                            4 — Useful
+                        </option>
+
+                        <option value="3">
+                            3 — Neutral
+                        </option>
+
+                        <option value="2">
+                            2 — Not very useful
+                        </option>
+
+                        <option value="1">
+                            1 — Not useful
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="decision-form-group">
+
+                    <label for="feedback_text">
+                        Optional Comments
+                    </label>
+
+                    <textarea
+                        id="feedback_text"
+                        name="feedback_text"
+                        rows="5"
+                        maxlength="1000"
+                        placeholder="What helped you make your decision? What information was missing?"
+                    ></textarea>
+
+                    <small>
+                        Maximum 1000 characters.
+                    </small>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="decision-submit"
+                >
+                    Save Decision
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- =====================================
+             TELEMETRY HISTORY
+        ====================================== -->
+
+        <section class="decision-section">
+
+            <div class="decision-section-heading">
+
+                <div>
+                    <p class="decision-section-label">
+                        DECISION TELEMETRY
+                    </p>
+
+                    <h2>
+                        Recorded user decisions
+                    </h2>
+                </div>
+
+            </div>
+
+
+            {% if feedback_records %}
+
+                <div class="decision-feedback-history">
+
+                    {% for feedback in feedback_records %}
+
+                        <article class="decision-feedback-record">
+
+                            <div class="decision-feedback-record-top">
+
+                                <strong>
+                                    Decision Event
+                                    #{{ feedback.id }}
+                                </strong>
+
+                                <span>
+                                    {{
+                                        feedback.decided_at.strftime(
+                                            "%Y-%m-%d %H:%M"
+                                        )
+                                    }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="decision-feedback-stats">
+
+                                <div>
+                                    <span>
+                                        Recommendation
+                                    </span>
+
+                                    <strong>
+                                        {{
+                                            feedback.recommendation_shown
+                                        }}
+                                    </strong>
+                                </div>
+
+
+                                <div>
+                                    <span>
+                                        Confidence
+                                    </span>
+
+                                    <strong>
+                                        {{
+                                            feedback.confidence_shown
+                                            | upper
+                                        }}
+                                    </strong>
+                                </div>
+
+
+                                <div>
+                                    <span>
+                                        Decision
+                                    </span>
+
+                                    <strong>
+                                        {{
+                                            feedback.decision_action
+                                            | upper
+                                        }}
+                                    </strong>
+                                </div>
+
+
+                                <div>
+                                    <span>
+                                        Selected Option
+                                    </span>
+
+                                    <strong>
+                                        {{
+                                            feedback.selected_option
+                                            or "—"
+                                        }}
+                                    </strong>
+                                </div>
+
+
+                                <div>
+                                    <span>
+                                        Usefulness
+                                    </span>
+
+                                    <strong>
+
+                                        {% if feedback.usefulness_rating %}
+
+                                            {{
+                                                feedback.usefulness_rating
+                                            }}/5
+
+                                        {% else %}
+
+                                            Not rated
+
+                                        {% endif %}
+
+                                    </strong>
+                                </div>
+
+                            </div>
+
+
+                            {% if feedback.feedback_text %}
+
+                                <p class="decision-feedback-comment">
+
+                                    {{
+                                        feedback.feedback_text
+                                    }}
+
+                                </p>
+
+                            {% endif %}
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p class="decision-muted">
+                    No user decisions have
+                    been recorded yet.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+</section>
+
+
+<script>
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const radios =
+            document.querySelectorAll(
+                'input[name="decision_action"]'
+            );
+
+        const alternativeSelect =
+            document.getElementById(
+                "selected_option"
+            );
+
+        if (!alternativeSelect) {
+            return;
+        }
+
+        function updateAlternativeState() {
+
+            const selected =
+                document.querySelector(
+                    'input[name="decision_action"]:checked'
+                );
+
+            const alternativeChosen =
+                selected &&
+                selected.value === "alternative";
+
+            alternativeSelect.disabled =
+                !alternativeChosen;
+
+            if (!alternativeChosen) {
+                alternativeSelect.value = "";
+            }
+        }
+
+        radios.forEach(
+            function (radio) {
+
+                radio.addEventListener(
+                    "change",
+                    updateAlternativeState
+                );
+
+            }
+        );
+
+        updateAlternativeState();
+    }
+);
+</script>
+
+{% endblock %}

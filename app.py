@@ -5,6 +5,9 @@ from dotenv import load_dotenv
 from flask import Flask
 
 from extensions import db, migrate
+from routes.decision_support import (
+    register_decision_support_routes
+)
 from routes.intelligence import (
     register_intelligence_routes
 )
@@ -56,9 +59,15 @@ def create_app():
     )
 
     required_values = {
-        "DB_USERNAME": db_username,
-        "DB_PASSWORD": db_password,
-        "DB_NAME": db_name
+        "DB_USERNAME": (
+            db_username
+        ),
+        "DB_PASSWORD": (
+            db_password
+        ),
+        "DB_NAME": (
+            db_name
+        )
     }
 
     missing_values = [
@@ -127,9 +136,14 @@ def create_app():
         app
     )
 
+    register_decision_support_routes(
+        app
+    )
+
     # Import models so SQLAlchemy and
     # Flask-Migrate know about them.
     from models import (
+        DecisionFeedback,
         IntelligenceResult,
         LifecycleRecord,
         SearchEvent
