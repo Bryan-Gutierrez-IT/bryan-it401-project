@@ -5,6 +5,7 @@ from flask import render_template, request
 
 from services.lifecycle_api import get_lifecycle_data
 from services.apple_scraper import get_apple_security_updates
+from services.rapidapi_security import search_cisa_kev
 
 
 def register_routes(app):
@@ -66,6 +67,22 @@ def register_routes(app):
             "version",
             ""
         ).strip()
+
+        # Optional RapidAPI security-context lookup.
+        # This is user-triggered so normal lifecycle analysis
+        # does not depend on RapidAPI availability.
+        security_query = request.args.get(
+            "security_q",
+            ""
+        ).strip()
+
+        rapidapi_data = None
+
+        if security_query:
+            rapidapi_data = search_cisa_kev(
+                security_query,
+                limit=5
+            )
 
         lifecycle_data = None
         apple_data = None
@@ -147,6 +164,8 @@ def register_routes(app):
                         selected_version="",
                         recommendation=None,
                         apple_updates_for_release=[],
+                        security_query=security_query,
+                        rapidapi_data=rapidapi_data,
                         input_error=(
                             f"Version '{requested_version}' "
                             f"was not found for {product}."
@@ -346,5 +365,7 @@ def register_routes(app):
             apple_updates_for_release=(
                 apple_updates_for_release
             ),
+            security_query=security_query,
+            rapidapi_data=rapidapi_data,
             input_error=None
         )

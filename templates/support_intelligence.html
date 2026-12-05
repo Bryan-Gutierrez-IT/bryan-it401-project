@@ -2,6 +2,10 @@
 
 {% block title %}
 Support Intelligence | BryghtCentral
+
+
+
+
 {% endblock %}
 
 
@@ -626,6 +630,266 @@ Support Intelligence | BryghtCentral
 
                 </a>
 
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</section>
+
+
+
+<!-- =========================================
+     RAPIDAPI SECURITY CONTEXT
+     ========================================= -->
+
+<section class="security-context-section">
+
+    <div class="section-heading">
+
+        <div>
+
+            <p class="eyebrow">
+                RAPIDAPI SECURITY CONTEXT
+            </p>
+
+            <h2>
+                Known Exploited Vulnerabilities
+            </h2>
+
+            <p class="security-context-description">
+                Search the CISA Known Exploited
+                Vulnerabilities catalog for additional
+                security context related to a product.
+            </p>
+
+        </div>
+
+        <span class="source-badge">
+            RapidAPI • CISA KEV
+        </span>
+
+    </div>
+
+
+    <form
+        method="GET"
+        action="{{ url_for('support_intelligence') }}"
+        class="security-context-form">
+
+        <!-- Preserve current lifecycle selection. -->
+
+        <input
+            type="hidden"
+            name="product"
+            value="{{ product }}">
+
+        {% if selected_version %}
+
+        <input
+            type="hidden"
+            name="version"
+            value="{{ selected_version }}">
+
+        {% endif %}
+
+
+        <label for="security_q">
+            Product or vulnerability
+        </label>
+
+        <div class="security-search-row">
+
+            <input
+                type="text"
+                id="security_q"
+                name="security_q"
+                maxlength="100"
+                placeholder="Example: Google Chrome"
+                value="{{ security_query or '' }}">
+
+            <button type="submit">
+                Search Security Context
+            </button>
+
+        </div>
+
+    </form>
+
+
+    {% if not security_query %}
+
+    <div class="security-context-empty">
+
+        <strong>
+            Optional security lookup
+        </strong>
+
+        <p>
+            Search for a product to supplement lifecycle
+            information with known exploited vulnerability
+            information.
+        </p>
+
+    </div>
+
+    {% elif rapidapi_data %}
+
+
+        {% if not rapidapi_data.success %}
+
+        <div class="support-error">
+
+            <h3>
+                Security Context Unavailable
+            </h3>
+
+            <p>
+                {{ rapidapi_data.error }}
+            </p>
+
+            <p class="source-note">
+                Lifecycle analysis remains available even
+                when the RapidAPI source cannot be reached.
+            </p>
+
+        </div>
+
+
+        {% elif rapidapi_data["items"] %}
+
+        <div class="security-results-header">
+
+            <strong>
+                {{ rapidapi_data.count }}
+                result{% if rapidapi_data.count != 1 %}s{% endif %}
+                for “{{ security_query }}”
+            </strong>
+
+            <span>
+                Source:
+                {{ rapidapi_data.source or "cisa-kev" }}
+            </span>
+
+        </div>
+
+
+        <div class="security-results-grid">
+
+            {% for item in rapidapi_data["items"] %}
+
+            <article class="security-result-card">
+
+                <div class="security-card-top">
+
+                    <span class="security-cve">
+                        {{ item.cve_id or "CVE unavailable" }}
+                    </span>
+
+                    {% if item.ransomware_use %}
+
+                    <span class="security-status-badge">
+                        {{ item.ransomware_use }}
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <h3>
+                    {{ item.vulnerability_name
+                       or "Known exploited vulnerability" }}
+                </h3>
+
+
+                <p>
+                    <strong>Vendor:</strong>
+                    {{ item.vendor or "Unknown" }}
+                </p>
+
+                <p>
+                    <strong>Product:</strong>
+                    {{ item.product or "Unknown" }}
+                </p>
+
+
+                {% if item.date_added %}
+
+                <p>
+                    <strong>Added to KEV:</strong>
+                    {{ item.date_added }}
+                </p>
+
+                {% endif %}
+
+
+                {% if item.due_date %}
+
+                <p>
+                    <strong>Remediation due:</strong>
+                    {{ item.due_date }}
+                </p>
+
+                {% endif %}
+
+
+                {% if item.required_action %}
+
+                <div class="security-required-action">
+
+                    <strong>
+                        Required Action
+                    </strong>
+
+                    <p>
+                        {{ item.required_action }}
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+
+                {% if item.notes %}
+
+                <p class="security-notes">
+                    {{ item.notes }}
+                </p>
+
+                {% endif %}
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <p class="source-note security-source-note">
+
+            Security context is retrieved through RapidAPI
+            from the CISA Known Exploited Vulnerabilities
+            catalog. Results supplement lifecycle analysis
+            and do not replace human review.
+
+        </p>
+
+
+        {% else %}
+
+        <div class="security-context-empty">
+
+            <strong>
+                No Known Exploited Vulnerabilities Found
+            </strong>
+
+            <p>
+                No CISA KEV records matched
+                “{{ security_query }}”.
             </p>
 
         </div>

@@ -2756,3 +2756,170 @@ flask run}
         width: 100%;
     }
 }
+
+
+/* =========================================
+   FINAL PROJECT — RAPIDAPI SECURITY CONTEXT
+   ========================================= */
+
+.security-context-section {
+    margin-top: 32px;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+}
+
+.security-context-description {
+    max-width: 720px;
+    margin-top: 8px;
+    color: #5f6b7a;
+    line-height: 1.6;
+}
+
+.security-context-form {
+    margin-top: 24px;
+}
+
+.security-context-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.security-search-row {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.security-search-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #cfd6df;
+    border-radius: 10px;
+    font: inherit;
+}
+
+.security-search-row button {
+    white-space: nowrap;
+}
+
+.security-context-empty {
+    margin-top: 22px;
+    padding: 18px;
+    background: #f7f9fb;
+    border: 1px solid #e2e7ed;
+    border-radius: 12px;
+}
+
+.security-context-empty p {
+    margin-bottom: 0;
+    color: #5f6b7a;
+}
+
+.security-results-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 24px;
+    margin-bottom: 14px;
+    color: #475569;
+}
+
+.security-results-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.security-result-card {
+    padding: 20px;
+    border: 1px solid #dfe5eb;
+    border-radius: 14px;
+    background: #fbfcfd;
+}
+
+.security-result-card h3 {
+    margin: 12px 0 16px;
+    line-height: 1.35;
+}
+
+.security-result-card p {
+    margin: 7px 0;
+    line-height: 1.5;
+}
+
+.security-card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+}
+
+.security-cve {
+    font-weight: 800;
+    color: #0f5132;
+}
+
+.security-status-badge {
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #eef5f1;
+    color: #0f5132;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.security-required-action {
+    margin-top: 14px;
+    padding: 12px;
+    background: #fff8e6;
+    border: 1px solid #f1d891;
+    border-radius: 10px;
+}
+
+.security-required-action p {
+    margin-bottom: 0;
+}
+
+.security-notes {
+    margin-top: 14px !important;
+    color: #64748b;
+    font-size: 0.92rem;
+}
+
+.security-source-note {
+    margin-top: 18px;
+}
+
+@media (max-width: 700px) {
+    .security-search-row {
+        flex-direction: column;
+    }
+
+    .security-results-header {
+        flex-direction: column;
+    }
+
+    .security-context-section {
+        padding: 20px;
+    }
+}
+
+.security-search-row button {
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 10px;
+    background: #17233b;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.security-search-row button:hover {
+    opacity: 0.92;
+}
