@@ -2,101 +2,147 @@
 
 **Student:** Bryan Gutierrez
 **Course:** IT401 — Web Intelligence
-**Assignment:** A6 — Expanding the Web Intelligence Application with Intelligence System Support
+**Assignment:** Final Web Intelligence System
 
 ---
 
-## Project Overview
+# Project Overview
 
-BryghtCentral is an IT operations intelligence application built with Flask. The project is designed as a centralized interface for viewing organizational assets, checking software lifecycle information, storing externally acquired information, and retrieving relevant records from a persistent database.
+BryghtCentral is an IT operations intelligence application built with Flask. It integrates information acquisition, validation, persistence, retrieval, intelligent analysis, human-centered decision support, feedback, telemetry, reliability, and evaluation into one coherent system.
 
-The application has grown across the IT401 assignments:
+The application was developed incrementally across A1–A6:
 
-- **A1:** Established the BryghtCentral application and Asset Directory.
-- **A2:** Added external information acquisition using an API and web scraping.
-- **A3:** Added MySQL persistence, SQLAlchemy models, database migrations, and CRUD functionality.
-- **A4:** Added information retrieval through keyword search, Boolean filtering, relevance ranking, sorting, pagination, search telemetry, and retrieval evaluation.
-- **A5:** Added retrieval-augmented lifecycle recommendations using Gemini, structured output, validation, generated-result persistence, and intelligence history.
-- **A6:** Adds human-centered decision support with explainable recommendations, alternatives, tradeoff comparison, confidence communication, user decisions, feedback, and decision telemetry.
+- **A1 — Application Foundation:** Established the BryghtCentral Flask application, shared navigation, visual layout, and Asset Directory.
+- **A2 — Information Acquisition:** Added external API integration and responsible web scraping.
+- **A3 — Information Persistence:** Added cloud MySQL, SQLAlchemy models, Flask-Migrate, CRUD, validation, duplicate prevention, and provenance metadata.
+- **A4 — Search and Information Retrieval:** Added keyword search, multi-field retrieval, filters, ranking, sorting, pagination, no-results behavior, and search telemetry.
+- **A5 — Intelligence Generation:** Added retrieval-augmented lifecycle recommendations using Gemini, bounded context, structured output, validation, persistence, and intelligence history.
+- **A6 — Human-Centered Decision Support:** Added explanations, alternatives, tradeoff comparison, confidence communication, human decisions, ratings, comments, and decision telemetry.
+- **Final Project:** Integrates and refines A1–A6 as one reliable Web Intelligence System.
 
-BryghtCentral is intended for IT support technicians, administrators, and other technical staff who need to quickly determine software lifecycle status and locate useful support information.
-
-The A5 intelligence system builds on A4 retrieval by using retrieved lifecycle records as bounded context for a validated lifecycle recommendation. BryghtCentral now moves beyond finding information and generates new, grounded intelligence from retrieved evidence.
-
-A6 extends the validated A5 recommendation into a human-centered Decision Support System. The application now explains why a recommendation was produced, presents two alternatives, compares benefits and tradeoffs, communicates confidence and uncertainty, allows the user to accept, reject, or choose an alternative, and records decision feedback for later evaluation.
+BryghtCentral is intended for IT support technicians, system administrators, and technical staff who need to understand software lifecycle status and make evidence-supported operational decisions.
 
 ---
 
-# Current Application Features
+# Problem Statement
+
+IT staff often need to combine information from several sources before deciding whether software should remain in use, be upgraded, be replaced, or receive further investigation.
+
+That information may include:
+
+- Product lifecycle status
+- End-of-life dates
+- Maintenance status
+- Vendor security releases
+- Known exploited vulnerabilities
+- Stored organizational records
+- Intelligent recommendations
+- Decision alternatives and tradeoffs
+
+BryghtCentral reduces this fragmentation by combining those stages into one application.
+
+---
+
+# Intended Users
+
+Primary users include:
+
+- IT support technicians
+- System administrators
+- Technical support staff
+- Staff responsible for software lifecycle decisions
+
+BryghtCentral supports human judgment rather than replacing it.
+
+---
+
+# Required End-to-End Lifecycle
+
+The final system demonstrates:
+
+```text
+Acquire
+   ↓
+Validate
+   ↓
+Persist
+   ↓
+Retrieve
+   ↓
+Generate Intelligence
+   ↓
+Support a Decision
+   ↓
+Capture Feedback
+   ↓
+Evaluate
+```
+
+---
+
+# Current Features
 
 BryghtCentral currently includes:
 
-- Homepage and application navigation
+- Shared navigation and page layout
 - Asset Directory
 - Asset searching and filtering
-- External API integration
-- Web scraping
-- Support Intelligence interface
-- Software lifecycle recommendations
-- MySQL database persistence
-- SQLAlchemy ORM models
+- External lifecycle information acquisition
+- Responsible Apple Security Releases web scraping
+- RapidAPI CISA KEV security-context lookup
+- Cloud MySQL persistence
+- Flask-SQLAlchemy models
 - Flask-Migrate database migrations
-- Create, Read, Update, and Delete operations
+- CRUD operations
 - Duplicate prevention
-- Data validation
+- Provenance metadata
 - Stored-record browsing
 - Keyword search
 - Multi-field retrieval
 - Product filtering
 - Lifecycle-status filtering
 - Relevance ranking
-- Multiple sorting options
+- Sorting
 - Pagination
 - Search-state preservation
+- Helpful no-results behavior
 - Search telemetry
 - Search-history interface
-- Helpful no-results states
-- Database and search error handling
 - Retrieval-augmented intelligence generation
-- Gemini Developer API integration through REST
-- Lifecycle recommendations: KEEP, UPGRADE, REPLACE, or INVESTIGATE
+- Gemini Developer API integration
+- Bounded model context
 - Structured JSON output
 - Pydantic validation
 - Supporting-record ID validation
-- Bounded model context
-- Generated-intelligence persistence
-- Intelligence History interface
-- Empty-context and AI-service error handling
-- Dedicated Decision Support interface
-- Recommendation explanation and rationale
-- Retrieved supporting evidence
-- Confidence and uncertainty explanation
-- Two alternative decision options
-- Benefit and risk/tradeoff comparison
-- Human accept, reject, or alternative selection
-- 1–5 usefulness ratings
-- Optional user comments
-- Decision telemetry persistence
-- Intelligence History → Decision Support navigation
-- Latest-result Decision Support landing route
-- Graceful A6 validation and failure handling
+- Generated intelligence persistence
+- Intelligence History
+- Human-centered Decision Support
+- Recommendation explanation
+- Supporting evidence
+- Two alternatives
+- Benefits and tradeoffs
+- Confidence and uncertainty communication
+- Accept / reject / choose alternative
+- 1–5 usefulness rating
+- Optional comments
+- Decision telemetry
+- Branded 404 and 500 error pages
+- Graceful handling of unavailable external sources
 
 ---
 
-# Information Sources
+# External Information Sources
 
-BryghtCentral currently acquires external information from two primary sources.
+BryghtCentral uses three external information sources.
 
-## endoflife.date API
+## 1. endoflife.date API
 
-Lifecycle information for:
+Lifecycle information is retrieved for products including:
 
 - Apple macOS
 - Google Chrome
 
-is retrieved from the endoflife.date API.
-
-This information includes fields such as:
+The application processes fields such as:
 
 - Product
 - Version
@@ -108,53 +154,58 @@ This information includes fields such as:
 - Latest version
 - Latest release date
 
-The lifecycle information acquired through the API is permanently stored in MySQL.
+Lifecycle records are normalized and stored in MySQL.
 
-## Apple Security Releases
+## 2. Apple Security Releases
 
-BryghtCentral also scrapes Apple's public security-release page to obtain information related to Apple software security updates.
+BryghtCentral responsibly scrapes Apple's public Security Releases webpage.
 
-This scraped information is used by the Support Intelligence feature and is currently retrieved when needed rather than permanently stored.
+This information provides current vendor security-release context for Apple software.
+
+The scraped data is processed for the Support Intelligence interface and is not treated as a replacement for the persisted lifecycle dataset.
+
+## 3. RapidAPI — CISA Known Exploited Vulnerabilities
+
+The final system adds a RapidAPI integration that searches the CISA Known Exploited Vulnerabilities catalog.
+
+Implementation:
+
+```text
+services/rapidapi_security.py
+```
+
+Example query:
+
+```text
+Google Chrome
+```
+
+The application processes and displays up to five matching records containing:
+
+- CVE identifier
+- Vendor
+- Product
+- Vulnerability name
+- Date added to the KEV catalog
+- Remediation due date when available
+- Required action when available
+- Known ransomware campaign use when available
+
+The interface clearly attributes the source as:
+
+```text
+RapidAPI • CISA KEV
+```
+
+RapidAPI security information supplements lifecycle analysis rather than replacing human review.
+
+If RapidAPI is unavailable, the application continues to provide the existing lifecycle functionality.
 
 ---
 
 # Information Persistence
 
-A3 introduced permanent information storage using MySQL and Flask-SQLAlchemy.
-
-Lifecycle information from endoflife.date is stored in the `lifecycle_records` table.
-
-The current database contains approximately:
-
-- **23 Apple macOS lifecycle records**
-- **148 Google Chrome lifecycle records**
-- **171 lifecycle records total**
-
-Persisting this information allows BryghtCentral to search and retrieve lifecycle data without calling the external API for every user search.
-
-This creates the following flow:
-
-```text
-External API
-     ↓
-Data Acquisition
-     ↓
-Validation
-     ↓
-MySQL Persistence
-     ↓
-Search and Retrieval
-     ↓
-User Interface
-```
-
-The search functionality introduced in A4 operates on the information already stored in MySQL.
-
----
-
-# Database Integration
-
-BryghtCentral uses the following persistence stack:
+BryghtCentral uses:
 
 ```text
 Flask
@@ -165,10 +216,12 @@ SQLAlchemy ORM
   ↓
 PyMySQL
   ↓
-MySQL / MariaDB-Compatible CI Keys Database
+Cloud MySQL / MariaDB-Compatible Database
 ```
 
-During local development, the application connects to the remote CI Keys database through an SSH tunnel.
+Persisted information remains available across application sessions and can be accessed by multiple users of the shared application.
+
+During local development, the remote database is accessed through an SSH tunnel.
 
 ```text
 Local Flask Application
@@ -182,385 +235,160 @@ CI Keys Server
 MySQL :3306
 ```
 
-Database credentials are stored in a local `.env` file and are not committed to Git.
+Credentials are stored in `.env` and are not committed to Git.
 
 ---
 
 # Database Schema
 
-A6 uses four primary SQLAlchemy models.
-
----
+The final system uses four primary SQLAlchemy models.
 
 ## LifecycleRecord
 
 **Table:** `lifecycle_records`
 
-**Purpose:**
-Stores lifecycle information acquired from endoflife.date.
+Stores persisted software lifecycle information.
 
-| Attribute | Purpose |
-|---|---|
-| `id` | Internal primary key |
-| `title` | Human-readable record title |
-| `description` | Description of the lifecycle record |
-| `source` | Information source |
-| `source_url` | Original source URL |
-| `retrieved_date` | Date and time information was retrieved |
-| `created_date` | Date and time database record was created |
-| `product` | Product name |
-| `version` | Product version |
-| `codename` | Optional product codename |
-| `release_date` | Product release date |
-| `is_maintained` | Whether the release is actively maintained |
-| `is_eol` | Whether the release has reached end of life |
-| `eol_date` | Known end-of-life date |
-| `latest_version` | Latest available version |
-| `latest_release_date` | Date of latest available release |
-| `external_id` | Identifier derived from the external source |
+Important fields include:
 
-### Duplicate Prevention
+- `id`
+- `title`
+- `description`
+- `source`
+- `source_url`
+- `retrieved_date`
+- `created_date`
+- `product`
+- `version`
+- `codename`
+- `release_date`
+- `is_maintained`
+- `is_eol`
+- `eol_date`
+- `latest_version`
+- `latest_release_date`
+- `external_id`
 
-Lifecycle records use a unique constraint based on:
+Duplicate prevention uses:
 
 ```text
 source + external_id
 ```
 
-This prevents synchronization from creating duplicate records.
-
-When lifecycle data is synchronized again, existing records are updated rather than duplicated.
-
----
-
 ## SearchEvent
 
 **Table:** `search_events`
 
-**Purpose:**
-Stores basic telemetry for completed searches.
+Stores search telemetry, including:
 
-| Attribute | Purpose |
-|---|---|
-| `id` | Primary key |
-| `query` | Original query entered by the user |
-| `normalized_query` | Processed lowercase query |
-| `product_filter` | Product filter used |
-| `status_filter` | Status filter used |
-| `sort_option` | Selected result ordering |
-| `result_count` | Number of records matching the search |
-| `no_results` | Indicates whether the search returned zero results |
-| `searched_at` | Date and time the search occurred |
+- Query
+- Normalized query
+- Product filter
+- Status filter
+- Sort option
+- Result count
+- No-result status
+- Search timestamp
 
 ## IntelligenceResult
 
 **Table:** `intelligence_results`
 
-**Purpose:**
-Stores successfully validated lifecycle intelligence generated from retrieved BryghtCentral records.
+Stores successfully validated generated intelligence.
 
-| Attribute | Purpose |
-|---|---|
-| `id` | Primary key |
-| `user_request` | User question or request |
-| `capability` | Intelligent capability; currently `recommendation` |
-| `summary` | Generated lifecycle summary |
-| `recommendation` | KEEP, UPGRADE, REPLACE, or INVESTIGATE |
-| `confidence` | high, medium, or low |
-| `rationale_json` | JSON list of evidence-based reasons |
-| `supporting_items_json` | JSON list of supporting records and evidence |
-| `limitations_json` | JSON list of limitations |
-| `source_record_ids_json` | JSON list of lifecycle record IDs used as context |
-| `prompt_version` | Version identifier for the prompt |
-| `model_name` | Gemini model used for generation |
-| `generated_at` | Generation timestamp |
-| `created_at` | Database creation timestamp |
+Fields include:
 
-Only successful, validated generations are stored. Failed or empty-context requests are not persisted.
-
----
+- User request
+- Capability
+- Summary
+- Recommendation
+- Confidence
+- Rationale
+- Supporting items
+- Limitations
+- Source record IDs
+- Prompt version
+- Model name
+- Generation timestamp
 
 ## DecisionFeedback
 
 **Table:** `decision_feedback`
 
-**Purpose:**
-Stores the human decision and feedback associated with a generated intelligence result.
+Stores the human decision associated with generated intelligence.
 
-| Attribute | Purpose |
-|---|---|
-| `id` | Primary key |
-| `intelligence_result_id` | Foreign key to the A5 `intelligence_results` record |
-| `recommendation_shown` | Recommendation displayed to the user |
-| `confidence_shown` | Confidence level displayed during the decision |
-| `decision_action` | `accept`, `reject`, or `alternative` |
-| `selected_option` | Recommendation or alternative selected by the user |
-| `usefulness_rating` | Optional usefulness rating from 1 to 5 |
-| `feedback_text` | Optional user comment |
-| `decided_at` | Decision timestamp |
+Fields include:
 
-The foreign-key relationship preserves the connection between the generated A5 intelligence and the human response recorded during A6.
+- `intelligence_result_id`
+- `recommendation_shown`
+- `confidence_shown`
+- `decision_action`
+- `selected_option`
+- `usefulness_rating`
+- `feedback_text`
+- `decided_at`
+
+This relationship preserves the connection between generated intelligence and the human decision.
 
 ---
 
-The current schema can be summarized as:
+# Information Acquisition and Validation
 
-```text
-LifecycleRecord
-────────────────────────────
-PK  id
-    title
-    description
-    source
-    source_url
-    retrieved_date
-    created_date
-    product
-    version
-    codename
-    release_date
-    is_maintained
-    is_eol
-    eol_date
-    latest_version
-    latest_release_date
-    external_id
+External lifecycle records are processed before persistence.
 
+The acquisition layer:
 
-SearchEvent
-────────────────────────────
-PK  id
-    query
-    normalized_query
-    product_filter
-    status_filter
-    sort_option
-    result_count
-    no_results
-    searched_at
-```
+1. Retrieves information from the external source.
+2. Normalizes external fields.
+3. Validates required data.
+4. Checks for existing records.
+5. Creates or updates persisted information.
+6. Records source provenance.
 
-The two tables currently do not require a direct foreign-key relationship. Search telemetry describes retrieval activity across the lifecycle collection rather than an individual record.
+Duplicate-safe synchronization prevents repeated imports from creating duplicate lifecycle records.
+
+Previously persisted information remains available even when an external source is unavailable.
 
 ---
 
-# Search and Retrieval Features
+# Search and Information Retrieval Design
 
-A4 transforms BryghtCentral from a database browsing application into a searchable information system.
+Search operates over persisted `LifecycleRecord` information.
 
-The primary search interface is available at:
+Searchable fields include:
 
 ```text
-/search
+title
+description
+product
+version
+codename
 ```
 
-Searches use HTTP GET requests.
+The query is normalized before retrieval.
 
 Example:
 
 ```text
-/search?q=Ventura&product=&status=&sort=relevance
-```
-
-Using GET requests allows searches to:
-
-- Remain visible in the URL
-- Be bookmarked
-- Be shared
-- Preserve search state during navigation
-- Preserve filters and sorting during pagination
-
----
-
-# Searchable Information
-
-The primary searchable model is:
-
-```text
-LifecycleRecord
-```
-
-The following fields are searched:
-
-- `title`
-- `description`
-- `product`
-- `version`
-- `codename`
-
-These fields were selected because they contain information a technician is likely to know when looking for a lifecycle record.
-
-For example, a technician may search for:
-
-```text
-Ventura
-```
-
-without knowing that Ventura corresponds to macOS 13.
-
-Likewise:
-
-```text
-Chrome 153
-```
-
-can match both the product and version information.
-
-Fields such as dates and lifecycle Boolean values are not treated as free-text search fields because they work better as sorting criteria or structured filters.
-
----
-
-# Query Processing
-
-Before database retrieval occurs, the user's query is processed.
-
-BryghtCentral currently performs the following steps:
-
-1. Preserves the original query for display.
-2. Removes unnecessary leading and trailing whitespace.
-3. Collapses repeated internal whitespace.
-4. Converts the normalized query to lowercase.
-5. Breaks the query into whitespace-separated tokens.
-6. Rejects empty queries.
-7. Rejects queries longer than 200 characters.
-8. Uses SQLAlchemy expressions rather than manually inserting raw input into SQL.
-
-Example:
-
-```text
-Original Query:
+Original:
    Chrome   153
 
-Normalized Query:
+Normalized:
 chrome 153
-
-Tokens:
-chrome
-153
 ```
 
-This represents a basic form of tokenization and normalization.
+## Filters
 
-The original user query is still displayed in the interface while the normalized form is used for consistent comparison.
+The application provides at least two structured filters:
 
----
+- Product
+- Lifecycle status
 
-# Multi-Field Retrieval
-
-Search queries are matched against multiple fields using SQLAlchemy.
-
-Conceptually:
-
-```text
-Query
-  ↓
-title
-OR description
-OR product
-OR version
-OR codename
-```
-
-For multi-token queries, each query term must appear somewhere within the searchable fields.
-
-For example:
-
-```text
-Chrome 153
-```
-
-requires both:
-
-```text
-Chrome
-AND
-153
-```
-
-to appear within the searchable lifecycle record.
-
-This improves retrieval precision compared with searching only one database field.
-
----
-
-# Boolean Filtering
-
-BryghtCentral provides two optional structured filters.
-
-## Product Filter
-
-Users may select:
-
-```text
-All Products
-Apple macOS
-Google Chrome
-```
-
-The available product values are read from the stored database records.
-
-## Status Filter
-
-Users may select:
-
-```text
-All Statuses
-Active
-Ended
-Unknown
-```
-
-The filters are combined with the keyword query.
-
-Conceptually:
-
-```text
-keyword
-AND product
-AND lifecycle status
-```
-
-Example:
-
-```text
-Chrome
-AND Google Chrome
-AND Ended
-```
-
-Filters can be removed or changed directly from the interface.
-
----
-
-# Sorting Options
-
-BryghtCentral provides four result-ordering options.
-
-## Relevance
-
-Orders results according to the application's custom relevance score.
-
-## Newest First
-
-Orders results using release date in descending order.
-
-## Oldest First
-
-Orders results using release date in ascending order.
-
-## Alphabetical
-
-Orders results by product and version.
-
----
-
-# Relevance Ranking
+## Ranking
 
 BryghtCentral uses a transparent rule-based relevance score.
 
-The ranking strategy gives stronger weight to matches in fields that more directly identify a release.
-
-Conceptual weighting:
+Conceptual weighting includes:
 
 ```text
 Exact title match        +10
@@ -575,434 +403,78 @@ Partial version match     +4
 Description match         +1
 ```
 
-Individual query tokens may also contribute additional relevance points.
-
 A small boost is also given to currently maintained releases.
 
-This strategy is appropriate for BryghtCentral because lifecycle records have clearly structured identifying fields.
+## Sorting
 
-A match in:
+Supported sorting includes:
 
-```text
-product
-version
-codename
-```
+- Relevance
+- Newest first
+- Oldest first
+- Alphabetical
 
-is generally more useful than the same word appearing only in a longer description.
+## Pagination
 
-For example:
-
-```text
-Search: Ventura
-```
-
-returns:
-
-```text
-Apple macOS
-Version 13
-Codename Ventura
-```
-
-as the highest and only result.
-
----
-
-# Retrieval Workflow
-
-The complete A4 search workflow is:
-
-```text
-User enters search query
-          ↓
-Flask receives GET request
-          ↓
-Query is normalized
-          ↓
-Query is tokenized
-          ↓
-SQLAlchemy builds retrieval statement
-          ↓
-Search multiple LifecycleRecord fields
-          ↓
-Apply product filter
-          ↓
-Apply lifecycle-status filter
-          ↓
-Calculate relevance score
-          ↓
-Apply selected sorting strategy
-          ↓
-Paginate results
-          ↓
-Render Jinja results template
-          ↓
-Record SearchEvent telemetry
-```
-
-The retrieval sequence follows:
-
-```text
-Retrieve
-   ↓
-Filter
-   ↓
-Rank
-   ↓
-Paginate
-   ↓
-Display
-```
-
----
-
-# Pagination
-
-Search results are limited to:
+Search results are paginated at:
 
 ```text
 15 results per page
 ```
 
-This prevents the application from rendering the entire result collection at once.
+Pagination preserves:
 
-Pagination displays:
+- Query
+- Product filter
+- Status filter
+- Sort selection
 
-- Previous navigation
-- Next navigation
-- Current page
-- Total pages
-- Current result range
-- Total result count
+## No-Results Behavior
 
-Example:
-
-```text
-Showing 16–30 of 148 results
-Page 2 of 10
-```
-
-Pagination links preserve:
-
-```text
-query
-product filter
-status filter
-sort selection
-page
-```
-
-Example:
-
-```text
-/search?q=Chrome&product=&status=&sort=relevance&page=2
-```
-
-This prevents the user's search state from being lost while navigating between pages.
-
----
-
-# Results Presentation
-
-Each search result displays information intended to help a technician quickly determine whether the record is useful.
-
-Displayed fields include:
-
-- Product
-- Version
-- Codename when available
-- Lifecycle status
-- Record title
-- Description
-- Source
-- Release date
-- Relevance score
-- Link to the original source
-
-BryghtCentral distinguishes among several retrieval states.
-
-## Before Searching
-
-```text
-Enter a keyword or phrase to begin.
-```
-
-## Results Found
-
-Example:
-
-```text
-Results for "Chrome"
-
-Showing 1–15 of 148 results.
-```
-
-## No Results
+A zero-result search provides a helpful message instead of an empty page.
 
 Example:
 
 ```text
 No Results Found
 
-No matching records were found for "potato123xyz".
+No matching records were found.
 
 Try a broader term or remove one of the filters.
 ```
-
-## Search Error
-
-If database retrieval fails, the application displays a user-friendly message instead of exposing a full traceback.
 
 ---
 
 # Search Telemetry
 
-A4 adds search telemetry using the `SearchEvent` model.
+Completed searches are recorded in `search_events`.
 
-Each completed first-page search records:
+Telemetry includes:
 
-- Original query
+- Query
 - Normalized query
-- Product filter
-- Status filter
-- Sorting option
-- Total result count
-- Whether zero results were returned
-- Search date and time
+- Filters
+- Sort option
+- Result count
+- No-result status
+- Timestamp
 
-Pagination requests do not create additional telemetry events for the same search.
+Pagination does not create duplicate telemetry events for the same search.
 
-This prevents a user clicking:
-
-```text
-Page 1
-Page 2
-Page 3
-```
-
-from being counted as three separate searches.
-
-The telemetry interface is available at:
-
-```text
-/search-history
-```
-
-The Search History page displays up to the 50 most recent events.
-
-Telemetry could later help BryghtCentral identify:
+Search telemetry can help identify:
 
 - Common search terms
-- Frequently used filters
-- Searches that return no results
-- Searches that may need synonyms
-- Popular product families
-- Search behavior that could improve recommendations
-- Opportunities for better relevance ranking
-
-BryghtCentral currently does not store sensitive personal information in search telemetry.
+- Frequent products
+- Failed searches
+- Poor-performing queries
+- Opportunities for better ranking
+- Future recommendation opportunities
 
 ---
 
-# Search Evaluation
+# Intelligent Capability
 
-Five test queries were used to evaluate BryghtCentral's retrieval quality.
-
-| Query | Expected Relevant Records | Results Returned | Ranking Observation |
-|---|---|---:|---|
-| `Ventura` | Apple macOS 13 Ventura | 1 | Expected record ranked first |
-| `Chrome 153` | Google Chrome 153 | 1 | Exact version returned as the only result |
-| `Sequoia` | Apple macOS 15 Sequoia | 1 | Expected record ranked first |
-| `macOS` | Stored Apple macOS lifecycle records | 23 | Current and recent macOS releases appeared near the top |
-| `Chrome` | Stored Google Chrome lifecycle records | 148 | Chrome 155 appeared first followed by recent versions |
-
-## Detailed Results
-
-### Query 1 — Ventura
-
-Expected:
-
-```text
-Apple macOS 13
-Codename: Ventura
-```
-
-Actual:
-
-```text
-1 result
-Relevance score: 14
-Apple macOS 13 — Ventura
-```
-
-No obvious false positives were returned.
-
-The expected relevant record was not missed.
-
-**Precision observation:** Excellent. The only returned result was useful.
-
-**Recall observation:** Strong. The expected record was successfully retrieved.
-
----
-
-### Query 2 — Chrome 153
-
-Expected:
-
-```text
-Google Chrome 153
-```
-
-Actual:
-
-```text
-1 result
-Relevance score: 18
-Google Chrome 153
-```
-
-No obvious false positives were returned.
-
-The expected record was not missed.
-
-**Precision observation:** Excellent.
-
-**Recall observation:** Strong.
-
----
-
-### Query 3 — Sequoia
-
-Expected:
-
-```text
-Apple macOS 15
-Codename: Sequoia
-```
-
-Actual:
-
-```text
-1 result
-Relevance score: 15
-Apple macOS 15 — Sequoia
-```
-
-No obvious false positives were returned.
-
-The expected record was not missed.
-
-**Precision observation:** Excellent.
-
-**Recall observation:** Strong.
-
----
-
-### Query 4 — macOS
-
-Expected:
-
-```text
-Apple macOS lifecycle records
-```
-
-Actual:
-
-```text
-23 results
-```
-
-Top results included:
-
-```text
-macOS 27 — Golden Gate
-macOS 26 — Tahoe
-macOS 15 — Sequoia
-macOS 14 — Sonoma
-macOS 13 — Ventura
-```
-
-The returned records belonged to the expected macOS product family.
-
-**Precision observation:** High because the results were relevant to the requested product.
-
-**Recall observation:** Strong within the current lifecycle dataset because the stored macOS collection was retrieved.
-
----
-
-### Query 5 — Chrome
-
-Expected:
-
-```text
-Google Chrome lifecycle records
-```
-
-Actual:
-
-```text
-148 results
-```
-
-Top results included:
-
-```text
-Chrome 155
-Chrome 154
-Chrome 153
-Chrome 152
-Chrome 151
-```
-
-The most current Chrome release appeared first.
-
-**Precision observation:** High because returned records belonged to Google Chrome.
-
-**Recall observation:** Strong within the current stored Chrome collection.
-
----
-
-# Evaluation Summary
-
-The five test queries demonstrated strong retrieval quality for the current dataset.
-
-Specific queries such as:
-
-```text
-Ventura
-Chrome 153
-Sequoia
-```
-
-returned exactly one highly relevant record.
-
-Broader product queries such as:
-
-```text
-macOS
-Chrome
-```
-
-returned their expected product collections without obvious false positives.
-
-The rule-based relevance strategy successfully placed current or recent records near the top when several records had similar textual relevance.
-
-Formal mathematical precision and recall calculations were not required for this evaluation, so they are discussed qualitatively.
-
-One future improvement would be adding synonym-aware or semantic retrieval. The current system depends primarily on stored text matching and does not understand that two different words may represent related concepts.
-
----
-
-# Intelligence Generation
-
-A5 adds one intelligent capability to BryghtCentral:
-
-```text
-Lifecycle Recommendation
-```
-
-The recommendation capability was selected because lifecycle data naturally supports operational questions such as whether a release should be kept, upgraded, replaced, or investigated.
+A5 introduced a retrieval-augmented lifecycle recommendation capability.
 
 Supported recommendation values are:
 
@@ -1021,13 +493,11 @@ medium
 low
 ```
 
-The purpose is to help an IT support professional interpret retrieved lifecycle evidence while still showing the underlying records, rationale, limitations, and provenance.
+The capability helps an IT professional interpret retrieved lifecycle evidence while still showing the underlying records, rationale, limitations, and provenance.
 
 ---
 
-# Retrieval-Augmented Workflow
-
-A5 continues using the existing A4 application and retrieval layer. It does not create a separate AI demo.
+# Retrieval-Augmented Intelligence Workflow
 
 ```text
 User Request
@@ -1045,66 +515,15 @@ Persist Valid Result
 Display Recommendation
 ```
 
-The interface summarizes the same process as:
+A maximum of five retrieved lifecycle records are supplied to the intelligence component.
 
-```text
-Retrieve → Analyze → Validate → Recommend
-```
+If no records are retrieved, generation is blocked.
 
-The `/intelligence` route reuses `search_lifecycle_records()` from `services/search_service.py`.
-
-A maximum of five retrieved lifecycle records are supplied to the intelligence component. If no records are retrieved, generation is blocked.
-
-Example empty-context behavior:
-
-```text
-Search: potato123xyz
-
-No lifecycle records matched that search.
-Intelligence was not generated because there was no retrieved context.
-```
-
-This prevents BryghtCentral from asking the model to invent an answer without application evidence.
+This prevents the model from generating an answer without application evidence.
 
 ---
 
-# Context Design
-
-The context builder sends only lifecycle fields that are useful for the recommendation task.
-
-Included information may contain:
-
-- Record ID
-- Title
-- Product
-- Version
-- Codename
-- Description
-- Release date
-- Maintenance status
-- End-of-life status
-- End-of-life date
-- Latest known version
-- Latest release date
-- Source
-- Source URL
-- Retrieval date
-
-The context excludes:
-
-- Database credentials
-- Gemini API key
-- `.env` contents
-- SSH configuration
-- Unrelated records
-- Unrelated search history
-- Arbitrary external information not retrieved by BryghtCentral
-
-Keeping the context bounded improves grounding, reduces irrelevant information, and makes the final recommendation easier to verify.
-
----
-
-# Prompt Design
+# Prompt and Context Strategy
 
 Prompt construction is isolated in:
 
@@ -1112,55 +531,47 @@ Prompt construction is isolated in:
 services/prompts.py
 ```
 
-The current prompt version is:
+The prompt separates:
 
 ```text
-a5-lifecycle-recommendation-v1
+SYSTEM INSTRUCTIONS
+USER REQUEST
+RETRIEVED LIFECYCLE CONTEXT
+TASK
 ```
 
-## System Prompt
+The system prompt requires Gemini to:
 
-The system instructions define Gemini as BryghtCentral's lifecycle intelligence component and require it to:
-
-- Analyze only the supplied lifecycle context
+- Use only supplied lifecycle context
 - Avoid outside knowledge
-- Avoid inventing versions, dates, lifecycle status, or product details
-- Return a supported recommendation value
+- Avoid inventing versions or dates
+- Return a supported recommendation
 - Return a supported confidence label
 - Ground factual claims in retrieved records
 - State limitations when evidence is incomplete
 - Return structured output
 
-## User Prompt
+The context builder excludes:
 
-The user prompt is organized into separate sections:
-
-```text
-USER REQUEST
-<user question>
-
-RETRIEVED LIFECYCLE CONTEXT
-<retrieved records>
-
-TASK
-Generate a lifecycle recommendation from the supplied evidence.
-```
-
-Separating instructions, user intent, and retrieved context makes the prompt easier to maintain and reduces ambiguity.
+- Database credentials
+- API keys
+- `.env`
+- SSH details
+- Unrelated database records
+- Unrelated telemetry
+- Arbitrary external facts
 
 ---
 
 # AI Component
 
-BryghtCentral uses the Gemini Developer API for A5.
+BryghtCentral uses the Gemini Developer API through REST.
 
 Configured model:
 
 ```text
 gemini-3.6-flash
 ```
-
-The application calls Google's REST `generateContent` endpoint with Python `requests`.
 
 Environment variables:
 
@@ -1169,76 +580,32 @@ GEMINI_API_KEY=
 GEMINI_MODEL=gemini-3.6-flash
 ```
 
-The actual API key is stored only in `.env` and is never committed to Git.
-
-The generation request includes:
-
-- System instructions
-- User request
-- Retrieved lifecycle context
-- Temperature set to 0
-- JSON response MIME type
-- A JSON response schema
+The application requests structured JSON output and validates it before persistence.
 
 ---
 
-# Structured Output
+# Intelligence Validation
 
-Gemini is asked to return a structured result similar to:
+Generated intelligence is validated with Pydantic and application-level checks.
 
-```json
-{
-  "summary": "...",
-  "recommendation": "UPGRADE",
-  "confidence": "high",
-  "rationale": ["..."],
-  "supporting_items": [
-    {
-      "record_id": 25,
-      "product": "Google Chrome",
-      "version": "154",
-      "source": "endoflife.date",
-      "evidence": "..."
-    }
-  ],
-  "limitations": ["..."]
-}
-```
-
-Structured output allows the application to validate and display each field independently.
-
----
-
-# Validation
-
-Generated intelligence is validated before it is displayed or persisted.
-
-## Pydantic Validation
-
-`SupportingItem` and `IntelligenceOutput` models validate field presence and data types.
-
-## Application Validation
-
-`validate_intelligence_output()` also verifies:
+Validation includes:
 
 - Summary is present
-- Recommendation is KEEP, UPGRADE, REPLACE, or INVESTIGATE
-- Confidence is high, medium, or low
+- Recommendation is supported
+- Confidence is supported
 - Rationale contains usable strings
 - Supporting items are present
-- Every supporting `record_id` was actually supplied in the retrieved context
-- Required supporting-item fields are present
-- Limitations use the expected list format
+- Supporting record IDs were actually included in retrieved context
+- Required supporting fields are present
+- Limitations use the expected structure
 
-A direct validation test used an allowed record ID of `10` while the generated supporting item referenced `999`. The validator correctly rejected the output.
-
-This additional record-ID check helps prevent unsupported or hallucinated citations.
+Unsupported or invalid output is rejected instead of being persisted.
 
 ---
 
 # Generated Intelligence Example
 
-A tested web request used:
+Test request:
 
 ```text
 Lifecycle search:
@@ -1248,1221 +615,623 @@ Intelligence request:
 Should an organization still using this release upgrade?
 ```
 
-The existing A4 search service retrieved:
+Retrieved evidence included:
 
 ```text
-Record #25
 Google Chrome 154
 Maintained: False
 End of Life: True
 EOL Date: 2026-10-06
 ```
 
-The generated result was:
+Generated result:
 
 ```text
 Recommendation: UPGRADE
 Confidence: high
 ```
 
-Summary:
-
-```text
-Google Chrome version 154 has reached End of Life and is no longer maintained, requiring an upgrade.
-```
-
-The rationale referenced the retrieved lifecycle status and EOL date. The model also stated a limitation because the retrieved record did not identify the latest version or latest release date.
-
-The generated result adds value beyond simple retrieval by converting several lifecycle fields into a concise operational interpretation while preserving evidence and uncertainty.
+The generated result added value by converting retrieved lifecycle fields into a concise operational recommendation while preserving evidence and uncertainty.
 
 ---
 
-# Storage of Generated Intelligence
+# Human-Centered Decision Support
 
-Successful validated intelligence is persisted through:
+A6 transforms validated A5 intelligence into a decision-support experience.
 
-```text
-services/intelligence_persistence.py
-```
+The system presents:
 
-into:
-
-```text
-intelligence_results
-```
-
-Stored information includes:
-
+- Primary recommendation
+- Generated summary
 - User request
-- Capability
-- Summary
-- Recommendation
-- Confidence
 - Rationale
-- Supporting items
+- Supporting evidence
 - Limitations
-- Source record IDs
-- Prompt version
-- Model name
-- Generation timestamp
+- Confidence explanation
+- Two alternatives
+- Benefits
+- Risks and tradeoffs
+- Comparison view
+- Human decision controls
 
-Two successful tests produced:
-
-```text
-Result #1
-Source IDs: [24, 25]
-
-Result #2
-Source IDs: [25]
-```
-
-The empty-context `potato123xyz` test did not create another database record.
-
-Therefore:
-
-```text
-Valid retrieved context
-    ↓
-Generate
-    ↓
-Validate
-    ↓
-Store
-
-No retrieved context
-    ↓
-Block generation
-    ↓
-Store nothing
-```
-
----
-
-# A5 Reliability and Fallback Behavior
-
-The intelligence layer gracefully handles:
-
-- Missing Gemini API key
-- Rate limiting
-- Timeouts
-- Connection failures
-- Temporary provider errors
-- Authentication or permission errors
-- Empty retrieval context
-- Invalid JSON
-- Invalid structured output
-- Unsupported recommendation or confidence values
-- Supporting record IDs outside the retrieved context
-- Failed database persistence
-
-Temporary provider failures may be retried a limited number of times.
-
-If generation fails, the user receives a clear error rather than a raw traceback. Failed or ungrounded generations are not stored.
-
----
-
-# A5 Application Organization
-
-A5 separates responsibilities instead of placing all AI logic inside one route.
-
-```text
-routes/intelligence.py
-    Request handling and rendering
-
-services/search_service.py
-    Existing A4 retrieval
-
-services/context_builder.py
-    Bounded retrieved context
-
-services/prompts.py
-    Versioned system and user prompts
-
-services/intelligence_service.py
-    Gemini REST request and provider-error handling
-
-services/intelligence_validator.py
-    Pydantic and application-level validation
-
-services/intelligence_persistence.py
-    Storage of validated output
-
-models/intelligence_result.py
-    Generated-intelligence database model
-
-templates/intelligence.html
-    Generation interface and structured result display
-
-templates/intelligence_history.html
-    Stored generated-result history
-```
-
----
-
-# A6 Decision Support
-
-A6 transforms the validated A5 lifecycle recommendation into a human-centered Decision Support System. The goal is not to replace human judgment, but to organize evidence, alternatives, tradeoffs, confidence, and feedback so an IT professional can make a better-informed lifecycle decision.
-
-## Decision Problem
-
-```text
-What should an IT professional do with this software release?
-```
-
-Possible actions include KEEP, UPGRADE, REPLACE, or INVESTIGATE. A6 does not replace the A5 intelligent feature; it extends it.
-
-## Target User
-
-The target user is an IT support technician, system administrator, or other technical staff member responsible for software lifecycle decisions. The user may continue using a release, plan an upgrade, replace a product, or investigate missing information before acting.
-
----
-
-# A6 Decision Workflow
-
-```text
-User Request
-    ↓
-Retrieve Relevant Lifecycle Information
-    ↓
-Build Bounded Context
-    ↓
-Generate A5 Intelligence
-    ↓
-Validate Recommendation
-    ↓
-Explain Recommendation
-    ↓
-Present Alternatives
-    ↓
-Compare Benefits and Tradeoffs
-    ↓
-Communicate Confidence
-    ↓
-User Decision
-    ↓
-Record Feedback and Telemetry
-```
-
-A5 remains responsible for retrieval and intelligence generation. A6 adds the decision-support layer after generation.
+The system supports rather than replaces human judgment.
 
 ---
 
 # Recommendation Explanation
 
-Every A6 recommendation is presented with the primary recommendation, generated summary, user request, rationale, retrieved supporting records, evidence text, known limitations, and confidence explanation.
+Every recommendation is presented with evidence.
 
-For the tested Chrome 154 result:
-
-```text
-Recommendation: UPGRADE
-Confidence: HIGH
-Supporting evidence: Record #25
-Google Chrome 154
-Maintained: False
-End of Life: True
-EOL Date: 2026-10-06
-```
-
-This avoids unexplained or black-box recommendations.
-
----
-
-# Explainability
-
-BryghtCentral answers three questions: why was this recommended, which retrieved information supports it, and which factors influenced the result. For Chrome 154, the visible factors include the EOL date, `Maintained: False`, supporting Record #25, and the limitation that the latest version and latest release date were unknown in the retrieved context.
-
----
-
-# Alternatives
-
-For an `UPGRADE` recommendation, A6 presents:
+The user can answer:
 
 ```text
-Primary: UPGRADE
-Alternative 1: KEEP TEMPORARILY
-Alternative 2: INVESTIGATE
+Why was this recommended?
+Which retrieved information supports it?
+Which factors influenced the result?
 ```
 
-The alternatives are deterministic decision-support options derived from the validated A5 recommendation rather than new unsupported AI-generated facts.
+For the Chrome 154 example, the visible evidence includes:
+
+- Chrome 154 reached End of Life.
+- The release is not maintained.
+- The supporting lifecycle record is shown.
+- Missing or incomplete information is presented as a limitation.
 
 ---
 
-# Option Comparison and Tradeoffs
+# Alternatives and Tradeoff Comparison
 
-| Option | Fit | Benefit | Risk / Tradeoff |
-|---|---|---|---|
-| UPGRADE | Strong | Addresses the identified lifecycle issue | Requires compatibility testing and deployment planning |
-| KEEP TEMPORARILY | Lower | Avoids immediate operational change | Continues using the release identified as needing an upgrade |
-| INVESTIGATE | Conditional | Allows compatibility and deployment information to be gathered | Delays corrective action |
+For an `UPGRADE` recommendation, the decision-support layer presents:
 
-The comparison view helps the user understand consequences rather than simply accept the first recommendation.
+```text
+Primary:
+UPGRADE
+
+Alternative 1:
+KEEP TEMPORARILY
+
+Alternative 2:
+INVESTIGATE
+```
+
+Comparison criteria include:
+
+| Criterion | Purpose |
+|---|---|
+| Option | Action the user may choose |
+| Fit | Relative fit with evidence |
+| Benefit | Main advantage |
+| Risk / Tradeoff | Important disadvantage |
+| Evidence | Relationship to retrieved information |
+
+Alternatives are deterministic decision options derived from the validated A5 recommendation rather than unsupported additional AI claims.
 
 ---
 
 # Confidence and Uncertainty
 
-A6 continues using the A5 confidence labels `high`, `medium`, and `low`. Confidence describes evidence quality rather than a mathematical probability. High means clear and consistent evidence, medium means useful evidence with gaps, and low means limited or incomplete evidence.
+Confidence uses:
+
+```text
+high
+medium
+low
+```
+
+The labels describe evidence quality rather than mathematical probability.
+
+Interpretation:
+
+```text
+High
+Clear and consistent supporting evidence.
+
+Medium
+Useful evidence exists, but gaps or limitations remain.
+
+Low
+Evidence is limited, incomplete, or requires additional review.
+```
+
+The application does not invent artificial probability percentages.
 
 ---
 
 # Human Control
 
-The user may accept the recommendation, reject it, select an alternative, rate usefulness from 1 to 5, and provide an optional comment. The interface explicitly states that BryghtCentral provides decision support and the final action remains with the user.
+The user may:
+
+- Accept the recommendation
+- Reject the recommendation
+- Select an alternative
+- Rate usefulness from 1 to 5
+- Provide an optional comment
+
+The final operational action remains with the user.
 
 ---
 
-# User Feedback
+# Decision Telemetry and Feedback
 
-Tested decision paths included:
+Decision telemetry is stored in:
 
 ```text
-Accept → UPGRADE → usefulness 5/5
-Choose Alternative → INVESTIGATE → usefulness 4/5
-Reject → REJECTED → usefulness 2/5
+decision_feedback
 ```
 
-A later browser test recorded Decision Event #5 with an ACCEPT decision, selected option UPGRADE, usefulness 5/5, and the comment: `The supporting evidence and comparison made the upgrade recommendation clear.`
+Recorded information includes:
 
----
+- Intelligence result
+- Recommendation shown
+- Confidence displayed
+- User decision
+- Selected option
+- Usefulness rating
+- Optional feedback
+- Decision timestamp
 
-# Decision Telemetry
+This information could later support evaluation of:
 
-Decision telemetry is stored in `decision_feedback`. Recorded fields include intelligence result ID, recommendation shown, confidence displayed, user decision, selected option, usefulness rating, optional feedback, and decision timestamp. This data could later identify frequently rejected recommendations, preferred alternatives, low-usefulness recommendations, missing information, and confidence labels that do not align with user decisions.
+- Frequently rejected recommendations
+- Frequently selected alternatives
+- Low usefulness ratings
+- Confidence calibration
+- Missing information reported by users
 
----
-
-# A6 Reliability and Error Handling
-
-Tested cases include missing intelligence results, invalid decision actions, missing alternatives, usefulness ratings outside 1–5, feedback longer than 1000 characters, and unknown Decision Support result IDs. `/decision-support/999999` returned HTTP 404 with a friendly error message. A5 reliability for missing API keys, provider failures, timeouts, empty context, invalid output, and database errors remains active.
-
----
-
-# A6 Evaluation and Reflection
-
-The Chrome 154 example produced a clear `UPGRADE` recommendation supported by a retrieved end-of-life record, visible rationale, and a stated limitation. A6 adds value because the user can compare alternatives before deciding. All three required decision paths were tested successfully, and usefulness ratings, optional comments, and timestamps were persisted.
-
-Current limitations include rule-based alternatives, no direct retrieval of candidate replacement releases, categorical rather than numeric confidence, stored feedback that does not yet adapt future recommendations, a lifecycle dataset focused mainly on macOS and Chrome, no authenticated user identity in decision telemetry, and no long-term outcome tracking.
-
----
-
-# A6 Application Organization
-
-```text
-routes/decision_support.py
-    Decision Support GET/POST routes
-    Latest-result redirect
-    Form processing
-
-services/decision_support.py
-    Decision package
-    Deterministic alternatives
-    Tradeoff comparison
-    Confidence explanation
-
-services/decision_feedback_service.py
-    Decision validation
-    Rating/comment validation
-    Feedback persistence
-
-models/decision_feedback.py
-    Decision-feedback database model
-
-templates/decision_support.html
-    Recommendation
-    Explanation
-    Evidence
-    Alternatives
-    Comparison
-    Confidence
-    Human decision form
-    Telemetry history
-```
+The current application records feedback but does not automatically retrain or modify Gemini from that feedback.
 
 ---
 
 # Reliability and Error Handling
 
-BryghtCentral handles common search and intelligence-generation failures gracefully.
+BryghtCentral handles common failures gracefully.
 
-## Empty Query
+Examples include:
 
-An empty query does not execute a normal search.
+- Empty search query
+- Invalid filters
+- Invalid sorting
+- Invalid pagination
+- No search results
+- Database failures
+- Search telemetry failures
+- Missing Gemini API key
+- Gemini rate limits
+- Gemini timeouts
+- Gemini provider failures
+- Empty AI retrieval context
+- Invalid generated JSON
+- Invalid structured output
+- Unsupported supporting record IDs
+- Missing Decision Support result
+- Invalid human decision action
+- Alternative selected without an option
+- Invalid usefulness rating
+- Feedback longer than 1000 characters
+- Missing RapidAPI credentials
+- RapidAPI timeout
+- RapidAPI rate limit
+- RapidAPI network failure
+- Invalid RapidAPI response
+- Unknown application route
+- Internal application error
 
-The user receives:
+The application provides branded BryghtCentral error pages for HTTP 404 and HTTP 500 responses.
+
+A controlled 404 test returned:
 
 ```text
-Enter a keyword or phrase to begin searching.
+Status: 404
+Custom 404: True
 ```
 
-## Very Long Query
-
-Queries longer than 200 characters are rejected.
-
-## Invalid Product Filter
-
-Product values are validated against products stored in the database.
-
-Invalid product filters are rejected.
-
-## Invalid Status Filter
-
-Only supported lifecycle states are accepted.
-
-## Invalid Sorting Option
-
-Unsupported sorting values are rejected.
-
-## Invalid Page Number
-
-Invalid or negative page values are normalized to a valid page.
-
-If a requested page is beyond the available result set, BryghtCentral displays the final valid page.
-
-## No Results
-
-A zero-result search produces a helpful user-facing message with suggestions to broaden the query or remove filters.
-
-## Database Failure
-
-Database exceptions are caught and the SQLAlchemy session is rolled back where appropriate.
-
-Users receive a helpful search-unavailable message rather than a raw database traceback.
-
-## Telemetry Failure
-
-Search telemetry is intentionally separated from retrieval.
-
-If saving a `SearchEvent` fails:
-
-- The database transaction is rolled back.
-- Search results may still be displayed.
-- The user receives a telemetry warning instead of losing the search results.
-
----
-
-# CRUD Functionality
-
-A3 CRUD functionality remains available in A4.
-
-Users can:
-
-## Create
-
-Manually create a lifecycle record.
-
-Required values are validated before insertion.
-
-## Read
-
-View persisted lifecycle records through the Stored Records interface.
-
-## Update
-
-Modify an existing lifecycle record.
-
-## Delete
-
-Remove a stored lifecycle record.
-
-Duplicate protection continues to use:
+A controlled 500 test returned:
 
 ```text
-source + external_id
+Status: 500
+Custom 500 page present: True
+BryghtCentral layout present: True
 ```
 
 ---
 
-# Lifecycle Synchronization
+# Final System Evaluation
 
-BryghtCentral can synchronize lifecycle information from endoflife.date.
+## Functional Testing
 
-The synchronization system:
-
-1. Retrieves external lifecycle information.
-2. Converts external values into application fields.
-3. Checks for an existing record using `source + external_id`.
-4. Creates missing records.
-5. Updates existing records.
-6. Commits the transaction.
-
-A repeated synchronization demonstrated duplicate-safe behavior:
+The primary system workflow was tested across:
 
 ```text
-Created: 0
-Updated: 171
+Acquire
+→ Validate
+→ Persist
+→ Retrieve
+→ Generate Intelligence
+→ Support a Decision
+→ Capture Feedback
 ```
 
-This confirms that synchronization updates existing records rather than creating duplicate lifecycle entries.
+Verified components included:
 
----
-
-# Application Architecture
-
-BryghtCentral separates major responsibilities across routes, models, services, templates, and static files.
-
-```text
-Browser
-   ↓
-Flask Route
-   ↓
-Search Service
-   ↓
-SQLAlchemy ORM
-   ↓
-MySQL
-   ↓
-Search Results
-   ↓
-Jinja Template
-   ↓
-Browser
-```
-
-Search telemetry follows a second path:
-
-```text
-Completed Search
-      ↓
-SearchEvent Model
-      ↓
-SQLAlchemy
-      ↓
-MySQL
-      ↓
-Search History
-```
-
-Separating retrieval logic from Flask routing keeps the application easier to maintain and prepares the project for later intelligent-system features.
-
----
-
-## A5 Intelligence Architecture
-
-```text
-Browser
-   ↓
-/intelligence Flask Route
-   ↓
-A4 Search Service
-   ↓
-LifecycleRecord Results
-   ↓
-Context Builder
-   ↓
-Prompt Builder
-   ↓
-Gemini REST API
-   ↓
-Structured JSON
-   ↓
-Pydantic + Application Validation
-   ↓
-Intelligence Persistence
-   ↓
-MySQL intelligence_results
-   ↓
-Jinja Intelligence Interface
-```
-
----
-
-# Project Structure
-
-```text
-bryan-it401-project/
-│
-├── app.py
-├── extensions.py
-├── requirements.txt
-├── README.md
-├── .env
-├── .env.example
-├── .gitignore
-├── sync_lifecycle.py
-│
-├── data/
-│   └── assets.json
-│
-├── migrations/
-│   ├── README
-│   ├── alembic.ini
-│   ├── env.py
-│   ├── script.py.mako
-│   └── versions/
-│       ├── 0772cbdf46e6_create_lifecycle_records_table.py
-│       ├── 4dece5aa8ef5_create_search_events_table.py
-│       ├── 73081e72c1ee_create_intelligence_results_table.py
-│       └── 15fd1e3b8b4e_create_decision_feedback_table.py
-│
-├── models/
-│   ├── __init__.py
-│   ├── lifecycle.py
-│   ├── search_event.py
-│   ├── intelligence_result.py
-│   └── decision_feedback.py
-│
-├── routes/
-│   ├── main.py
-│   ├── lifecycle_records.py
-│   ├── search.py
-│   ├── intelligence.py
-│   └── decision_support.py
-│
-├── services/
-│   ├── lifecycle_api.py
-│   ├── apple_scraper.py
-│   ├── lifecycle_persistence.py
-│   ├── search_service.py
-│   ├── context_builder.py
-│   ├── prompts.py
-│   ├── intelligence_service.py
-│   ├── intelligence_validator.py
-│   ├── intelligence_persistence.py
-│   ├── decision_support.py
-│   └── decision_feedback_service.py
-│
-├── templates/
-│   ├── base.html
-│   ├── index.html
-│   ├── assets.html
-│   ├── support_intelligence.html
-│   ├── stored_releases.html
-│   ├── lifecycle_form.html
-│   ├── search.html
-│   ├── search_history.html
-│   ├── intelligence.html
-│   ├── intelligence_history.html
-│   └── decision_support.html
-│
-└── static/
-    ├── style.css
-    │
-    └── screenshots/
-        ├── homepage.png
-        ├── asset-directory.png
-        ├── filtered-assets.png
-        │
-        ├── a2-homepage.png
-        ├── a2-api-results.png
-        ├── a2-scraped-results.png
-        ├── a2-combined-interface.png
-        ├── a2-error-handling.png
-        │
-        ├── a3-homepage.png
-        ├── a3-stored-records.png
-        ├── a3-crud-interface.png
-        ├── a3-sync-success.png
-        ├── a3-validation.png
-        │
-        ├── a4-search-form.png
-        ├── a4-ranked-results.png
-        ├── a4-pagination.png
-        ├── a4-filtered-results.png
-        ├── a4-active-filter.png
-        ├── a4-no-results.png
-        └── a4-search-history.png
-```
-
----
-
-# Important File Responsibilities
-
-## `app.py`
-
-Creates and configures the Flask application.
-
-Responsibilities include:
-
-- Loading environment variables
-- Configuring the database connection
-- Initializing SQLAlchemy
-- Initializing Flask-Migrate
-- Registering application routes
-
-## `extensions.py`
-
-Creates reusable SQLAlchemy and Flask-Migrate extension instances.
-
-## `models/lifecycle.py`
-
-Defines the persisted lifecycle information model.
-
-## `models/search_event.py`
-
-Defines the A4 search telemetry model.
-
-## `routes/main.py`
-
-Handles the original BryghtCentral pages and support-intelligence routes.
-
-## `routes/lifecycle_records.py`
-
-Handles stored lifecycle record browsing and CRUD functionality.
-
-## `routes/search.py`
-
-Handles:
-
-- Search HTTP requests
-- Search form state
-- Search-result rendering
-- Telemetry recording
-- Search-history display
-
-## `services/lifecycle_api.py`
-
-Retrieves lifecycle information from endoflife.date.
-
-## `services/apple_scraper.py`
-
-Retrieves Apple security-release information from Apple's website.
-
-## `services/lifecycle_persistence.py`
-
-Synchronizes external lifecycle information into MySQL.
-
-## `services/search_service.py`
-
-Contains A4 information-retrieval logic, including:
-
-- Query normalization
-- Tokenization
-- Multi-field searching
-- Boolean filtering
-- Relevance scoring
-- Sorting
+- External acquisition
+- Responsible scraping
+- RapidAPI lookup
+- MySQL persistence
+- Search
+- Filtering
+- Ranking
 - Pagination
-- Search telemetry storage
-
-## `templates/search.html`
-
-Displays:
-
-- Search controls
-- Keyword field
-- Filters
-- Sorting controls
-- Search results
-- Relevance scores
-- Pagination
-- Empty-query state
-- No-results state
-- Error messages
-
-## `templates/search_history.html`
-
-Displays recorded search telemetry.
-
----
-
-# Installation Instructions
-
-## 1. Clone the Repository
-
-```bash
-git clone <repository-url>
-cd bryan-it401-project
-```
-
-Switch to the A6 branch if necessary:
-
-```bash
-git switch bryan-it401-a6
-```
-
----
-
-## 2. Create a Virtual Environment
-
-```bash
-python3 -m venv .venv
-```
-
-Activate it:
-
-### macOS / Linux
-
-```bash
-source .venv/bin/activate
-```
-
-### Windows
-
-```text
-.venv\Scripts\activate
-```
-
----
-
-## 3. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-Major dependencies include:
-
-- Flask
-- Flask-SQLAlchemy
-- Flask-Migrate
-- SQLAlchemy
-- PyMySQL
-- python-dotenv
-- requests
-- BeautifulSoup
-- Pydantic
-
----
-
-# Environment Variables
-
-Create:
-
-```text
-.env
-```
-
-from:
-
-```text
-.env.example
-```
-
-Required variables:
-
-```text
-DB_USERNAME=
-DB_PASSWORD=
-DB_HOST=127.0.0.1
-DB_PORT=3307
-DB_NAME=
-SECRET_KEY=
-GEMINI_API_KEY=
-GEMINI_MODEL=gemini-3.6-flash
-```
-
-Actual credentials must never be committed to Git.
-
-The endoflife.date and Apple security-release sources do not require API keys for the current project. A5 requires a Gemini Developer API key for intelligence generation. The real key is stored only in `.env`; `.env.example` contains only placeholders.
-
----
-
-# Generating a Secret Key
-
-A development secret key can be generated with:
-
-```bash
-python -c "import secrets; print(secrets.token_hex(32))"
-```
-
-Store the result only in:
-
-```text
-.env
-```
-
----
-
-# CI Keys Database Connection
-
-When running the application locally, create the SSH tunnel before starting Flask.
-
-Example:
-
-```bash
-ssh -N -T \
--o IdentitiesOnly=yes \
--o ExitOnForwardFailure=yes \
--L 127.0.0.1:3307:127.0.0.1:3306 \
--i ~/.ssh/cikeys \
--p 22 \
-YOUR_CPANEL_USERNAME@csuci.dooo.host.reclaimhosting.com
-```
-
-Keep that Terminal session open while using the application.
-
-The Flask application then connects through:
-
-```text
-DB_HOST=127.0.0.1
-DB_PORT=3307
-```
-
----
-
-# Database Migrations
-
-Apply all existing migrations with:
-
-```bash
-flask db upgrade
-```
-
-When a model changes, create a migration using:
-
-```bash
-flask db migrate -m "Describe migration"
-```
-
-Then apply it:
-
-```bash
-flask db upgrade
-```
-
-A4 added the `search_events` table through a migration. A5 adds the `intelligence_results` table through `73081e72c1ee_create_intelligence_results_table.py`.
-
-A6 adds the `decision_feedback` table through `15fd1e3b8b4e_create_decision_feedback_table.py`.
-
----
-
-# Running the Application
-
-Start BryghtCentral with:
-
-```bash
-python app.py
-```
-
-Then open:
-
-```text
-http://127.0.0.1:5000
-```
-
-Primary routes include:
-
-```text
-/
- /assets
- /support-intelligence
- /stored-releases
- /stored-releases/create
- /search
- /search-history
- /intelligence
- /intelligence-history
- /decision-support
- /decision-support/<int:result_id>
-```
-
----
-
-# Screenshots
-
-## A4 Search Interface
-
-![A4 Search Form](static/screenshots/a4-search-form.png)
-
-The dedicated information-retrieval interface provides a keyword field, product filter, lifecycle-status filter, sorting control, and search button.
-
----
-
-## A4 Ranked Search Results
-
-![A4 Ranked Results](static/screenshots/a4-ranked-results.png)
-
-A broad search for Chrome demonstrates keyword retrieval and relevance ordering.
-
----
-
-## A4 Pagination
-
-![A4 Pagination](static/screenshots/a4-pagination.png)
-
-The Chrome search returns 148 records. Results are limited to 15 per page while the query, filters, and sorting state remain preserved.
-
----
-
-## A4 Filtered and Sorted Results
-
-![A4 Filtered Results](static/screenshots/a4-filtered-results.png)
-
-The interface demonstrates combined:
-
-```text
-Keyword: Chrome
-Product: Google Chrome
-Status: Ended
-Sort: Newest First
-```
-
----
-
-## A4 Active Lifecycle Filter
-
-![A4 Active Filter](static/screenshots/a4-active-filter.png)
-
-Applying the Active lifecycle filter reduces the Chrome result set to the currently maintained release.
-
----
-
-## A4 No-Results State
-
-![A4 No Results](static/screenshots/a4-no-results.png)
-
-The application provides a helpful message when no matching records are found.
-
----
-
-## A4 Search Telemetry
-
-![A4 Search History](static/screenshots/a4-search-history.png)
-
-The Search History interface shows recorded queries, filters, sort selections, result counts, no-result status, and timestamps.
-
----
-
-## A5 Lifecycle Intelligence Interface
-
-![A5 Intelligence Form](static/screenshots/a5-intelligence-form.png)
-
-The A5 interface separates lifecycle retrieval from the intelligence request and explains the Retrieve → Analyze → Validate → Recommend workflow.
-
----
-
-## A5 Retrieved Context
-
-![A5 Retrieved Context](static/screenshots/a5-retrieved-context.png)
-
-The interface shows the lifecycle records that were actually supplied as model context.
-
----
-
-## A5 Generated Intelligence
-
-![A5 Generated Intelligence](static/screenshots/a5-generated-intelligence.png)
-
-The generated result displays recommendation, confidence, summary, rationale, supporting records, and limitations.
-
----
-
-## A5 Error Handling
-
-![A5 Error Handling](static/screenshots/a5-error-handling.png)
-
-A zero-result retrieval blocks generation and explains that no context was available.
-
----
-
-## A5 Stored Generated Results
-
-![A5 Intelligence History](static/screenshots/a5-intelligence-history.png)
-
-The Intelligence History interface displays persisted generated results and supporting evidence.
-
----
-
-## A6 Recommendation Interface and Confidence
-
-![A6 Recommendation Interface](static/screenshots/a6-recommendation-interface.png)
-
-The Decision Support interface presents the primary recommendation, generated summary, user request, and visible confidence level.
-
----
-
-## A6 Alternatives and Comparison
-
-![A6 Alternatives and Comparison](static/screenshots/a6-alternatives-comparison.png)
-
-The interface presents the recommended action plus two alternatives and compares benefit, risk/tradeoff, evidence, and fit.
-
----
-
-## A6 Feedback Interface
-
-![A6 Feedback Interface](static/screenshots/a6-feedback-interface.png)
-
-The human-decision interface allows the user to accept, reject, choose an alternative, rate usefulness, and provide optional comments.
-
----
-
-## A6 Saved Decision
-
-![A6 Saved Decision](static/screenshots/a6-feedback-saved.png)
-
-A successful submission confirms that the decision and feedback were recorded.
-
----
-
-## A6 Decision Telemetry
-
-![A6 Decision Telemetry](static/screenshots/a6-decision-telemetry.png)
-
-Stored telemetry displays recommendation, confidence, decision action, selected option, usefulness rating, feedback, and timestamp.
-
----
-
-# Design Decisions
-
-## Why These Fields Are Searchable
-
-The following fields were selected:
-
-```text
-title
-description
-product
-version
-codename
-```
-
-because they represent the information users are most likely to know when attempting to identify a software release.
-
-For example, a technician might know:
+- Search telemetry
+- Intelligence generation
+- Structured validation
+- Intelligence persistence
+- Decision Support
+- Alternatives
+- Confidence
+- Human decisions
+- Decision telemetry
+- 404 handling
+- 500 handling
+
+A final application audit confirmed that required A1–A6 routes, templates, services, and models were present.
+
+## Search Evaluation
+
+Representative queries included:
 
 ```text
 Ventura
+Chrome 153
+Sequoia
+macOS
+Chrome
 ```
 
-without knowing:
+Specific queries returned highly relevant records with few or no obvious false positives.
+
+Broader product searches returned the expected product collections.
+
+The current search system remains primarily keyword-based.
+
+Known limitations include:
+
+- No semantic similarity
+- No typo tolerance
+- No automatic synonym expansion
+- Rule-based relevance scoring
+
+## Intelligence Evaluation
+
+The lifecycle recommendation capability was evaluated for:
+
+- Groundedness
+- Accuracy
+- Relevance
+- Completeness
+- Consistency
+- Usefulness
+
+Generated intelligence uses bounded application context.
+
+Supporting record IDs are checked against retrieved context.
+
+Invalid or unsupported generated output is rejected.
+
+The Chrome 154 test produced a high-confidence `UPGRADE` recommendation grounded in stored lifecycle evidence.
+
+## Decision-Support Evaluation
+
+Decision Support was evaluated for:
+
+- Explanation quality
+- Alternative usefulness
+- Tradeoff clarity
+- Confidence communication
+- User control
+- Actionability
+
+The application successfully supports:
 
 ```text
-macOS 13
+Recommendation
++ evidence
++ explanation
++ alternatives
++ tradeoffs
++ confidence
++ human decision
++ feedback
 ```
 
-Searching the codename makes that information discoverable.
-
 ---
 
-## Why Product and Status Are Filters
+# User Evaluation
 
-Product and lifecycle state are structured attributes with a limited set of possible values.
+Two test users each completed one meaningful task.
 
-They are therefore more appropriate as Boolean-style filters than as free-text search fields.
+No unnecessary personal information was collected.
 
----
+## Test User 1 — Lifecycle Lookup to Decision Support
 
-## Why Relevance Uses a Custom Score
+### Task Assigned
 
-BryghtCentral currently contains a relatively small and highly structured lifecycle dataset.
+Search for Google Chrome 154, review stored lifecycle information, generate a recommendation, compare alternatives, and submit a final decision with a usefulness rating.
 
-A rule-based relevance model provides several advantages:
+### Problems Observed
 
-- Easy to explain
-- Easy to debug
-- Predictable behavior
-- No additional search infrastructure
-- Strong matches in important fields can be weighted more heavily
+The core workflow worked cleanly from Search through Decision Support and feedback recording.
 
-This approach is appropriate for the current scale of the project.
+Moving from Search to Intelligence required manually selecting Intelligence from the main navigation.
 
----
+### Feedback Received
 
-## Why Pagination Uses 15 Results
+The overall lifecycle workflow was understandable, but a direct transition from search results into intelligence analysis would make the system feel more connected.
 
-A page size of:
+### Improvement Made or Proposed
+
+Add an:
 
 ```text
-15
+Analyze in Intelligence
 ```
 
-was selected as a balance between:
-
-- Displaying enough information to browse efficiently
-- Keeping pages manageable
-- Avoiding rendering the full result collection
-- Providing meaningful pagination for large searches such as Chrome
+button to search-result cards so users can carry the retrieved record directly into intelligence generation.
 
 ---
 
-## Why Search Telemetry Is Stored
+## Test User 2 — Security Context to Lifecycle Decision
 
-Search telemetry prepares BryghtCentral for later intelligent-system functionality.
+### Task Assigned
 
-Future versions could use search activity to identify:
+Use Support Intelligence to analyze a product/version, run a RapidAPI CISA KEV Security Context search, and complete a lifecycle decision.
 
-- Common user needs
-- Frequently searched products
-- Poor-performing queries
-- Missing terminology
-- Failed searches
-- Useful ranking improvements
-- Recommendation opportunities
+### Problems Observed
 
----
+CISA KEV results loaded successfully alongside lifecycle information.
 
-## A5 Intelligence Design Decisions
+The Security Context search placeholder clearly communicated the expected query format.
 
-### Why Recommendation Was Selected
+The main friction was moving from the external security-context workflow into Intelligence and Decision Support.
 
-Recommendation fits BryghtCentral's IT operations domain because lifecycle records already contain evidence that can help a technician decide whether a release should be kept, upgraded, replaced, or investigated.
+### Feedback Received
 
-### Why the Prompt Is Restrictive
+The security context was clear and useful alongside lifecycle status, but a direct workflow handoff would reduce repeated entry and navigation.
 
-The prompt tells Gemini to use only retrieved context and to avoid inventing lifecycle facts. This keeps the output tied to BryghtCentral evidence rather than arbitrary outside knowledge.
+### Improvement Made or Proposed
 
-### Why Context Is Bounded
+Add a one-click shortcut that carries the currently analyzed product into Intelligence and, when appropriate, Decision Support.
 
-At most five retrieved records are supplied. This reduces irrelevant context, latency, and opportunities for unsupported claims.
+## User Evaluation Summary
 
-### How Hallucinations and Invalid Output Are Handled
+Both users successfully completed their assigned task.
 
-Gemini receives a JSON schema, Pydantic validates the structure, and the application rejects supporting record IDs that were not included in the retrieved context. Failed validation prevents display and persistence.
+The main usability limitation observed was navigation friction among:
 
-### Current A5 Limitations
+```text
+Search
+Support Intelligence
+Intelligence
+Decision Support
+```
 
-- The intelligent capability currently focuses on lifecycle recommendations.
-- Gemini availability and free-tier limits may affect response reliability.
-- An exact search can retrieve only one release, so comparison data may be unavailable.
-- Confidence is categorical rather than a statistical probability.
-- Natural-language reasoning still requires human review even after structural validation.
+A future version should preserve current product or record context when moving among those stages.
 
 ---
 
-# Ethical and Privacy Considerations
+# Security and Ethical Considerations
 
-Search telemetry can potentially reveal user interests or behavior.
+BryghtCentral avoids collecting unnecessary personal information.
 
-BryghtCentral currently avoids collecting sensitive personal information.
+Search telemetry stores retrieval activity rather than user identity.
 
-The telemetry model stores retrieval activity rather than identity information.
+Decision telemetry stores recommendation interaction rather than personal identity.
 
-If authentication or personalized search is added later, additional privacy controls would be necessary.
+The two-user evaluation did not collect names, emails, ages, or other unnecessary personal data.
 
-For A5, Gemini receives only bounded lifecycle context needed for the current request. Database credentials, API keys, SSH details, and unrelated records are excluded from the prompt.
+Gemini receives only bounded lifecycle context required for the current request.
 
-Potential improvements could include:
+RapidAPI receives only the security search term needed for the CISA KEV lookup.
+
+Database credentials, API keys, SSH configuration, and secret keys are excluded from prompts and templates.
+
+Repository security checks confirmed:
+
+```text
+.env is ignored by Git
+.env is not tracked
+No obvious committed API keys were detected
+No obvious committed database connection strings were detected
+```
+
+Potential future privacy improvements include:
 
 - Retention limits
-- User consent
-- Anonymization
+- Consent notices
 - Administrative access controls
 - Telemetry deletion policies
+- Authentication and authorization
 
 ---
 
 # Known Limitations
 
-The current retrieval system intentionally remains understandable and relatively simple.
-
-Known limitations include:
+Current limitations include:
 
 - Search is primarily keyword-based.
-- Synonyms are not understood automatically.
-- Singular and plural forms may produce different results.
-- Stemming and lemmatization are not implemented.
+- Synonyms are not automatically understood.
 - Typographical errors are not automatically corrected.
 - Ranking is rule-based.
-- MySQL full-text indexing is not currently used.
-- Search is not personalized.
-- Search results do not currently learn from previous user selections.
-- Result clicks and selected-result rank are not yet recorded.
-- Search suggestions are not implemented.
-- Autocomplete is not implemented.
-- Semantic similarity is not implemented.
-- The current stored lifecycle collection is limited mainly to macOS and Google Chrome.
-- Search relevance is optimized for the current structured lifecycle dataset rather than general unstructured documents.
+- Semantic retrieval is not implemented.
+- The lifecycle dataset is primarily macOS and Google Chrome.
+- Alternatives are rule-based decision options.
+- Alternatives do not retrieve separate upgrade candidates.
+- Confidence is categorical rather than statistical.
+- Decision feedback does not automatically change future recommendations.
+- Long-term decision outcomes are not yet tracked.
+- Decision telemetry is not associated with authenticated users.
+- Search, Support Intelligence, Intelligence, and Decision Support require some manual navigation between stages.
+- External services may temporarily be unavailable.
 
 ---
 
-# Future Work
+# Future Improvements
 
-After deployment, BryghtCentral could continue improving the Decision Support System by retrieving supported upgrade candidates for direct comparison, using feedback to evaluate usefulness over time, tracking whether selected actions were completed, adding authenticated roles, adding aggregate telemetry metrics, comparing acceptance rate and rating by recommendation type, adding configurable organizational criteria, improving confidence calibration, expanding beyond macOS and Chrome, and adding semantic retrieval and typo tolerance. Human override and transparent evidence should remain central as the system becomes more advanced.
+Potential improvements include:
+
+- Add `Analyze in Intelligence` actions to search results.
+- Preserve product/record context across the workflow.
+- Add one-click handoff from Support Intelligence into Intelligence.
+- Carry product context into Decision Support.
+- Track whether selected recommendations were actually completed.
+- Add aggregate decision telemetry dashboards.
+- Add semantic search.
+- Add typo tolerance.
+- Add synonym expansion.
+- Expand lifecycle information beyond macOS and Chrome.
+- Add authenticated user roles.
+- Improve confidence calibration.
+- Add accessibility testing.
+- Add additional usability testing.
+- Add configurable organization-specific criteria such as compatibility, urgency, risk, and deployment cost.
 
 ---
 
-# Technologies Used
+# System Architecture
+
+BryghtCentral separates major responsibilities across routes, services, models, templates, and static assets.
+
+```text
+Browser
+   ↓
+Flask Routes
+   ↓
+Services
+   ↓
+SQLAlchemy Models
+   ↓
+Cloud MySQL
+   ↓
+Templates
+   ↓
+Browser
+```
+
+External acquisition follows:
+
+```text
+External API / Web Page / RapidAPI
+        ↓
+Acquisition Service
+        ↓
+Validation / Processing
+        ↓
+Persistence or Live Context
+        ↓
+BryghtCentral Interface
+```
+
+Intelligence follows:
+
+```text
+User Request
+   ↓
+A4 Search Service
+   ↓
+Retrieved Lifecycle Records
+   ↓
+Context Builder
+   ↓
+Prompt Builder
+   ↓
+Gemini
+   ↓
+Structured JSON
+   ↓
+Pydantic + Application Validation
+   ↓
+IntelligenceResult
+```
+
+Decision Support follows:
+
+```text
+Validated Intelligence
+   ↓
+Explanation
+   ↓
+Evidence
+   ↓
+Alternatives
+   ↓
+Comparison
+   ↓
+Confidence
+   ↓
+Human Decision
+   ↓
+DecisionFeedback
+```
+
+---
+
+# Application Organization
+
+Important final-project files include:
+
+```text
+app.py
+
+models/
+    lifecycle.py
+    search_event.py
+    intelligence_result.py
+    decision_feedback.py
+
+routes/
+    main.py
+    lifecycle_records.py
+    search.py
+    intelligence.py
+    decision_support.py
+
+services/
+    lifecycle_api.py
+    apple_scraper.py
+    rapidapi_security.py
+    lifecycle_persistence.py
+    search_service.py
+    context_builder.py
+    prompts.py
+    intelligence_service.py
+    intelligence_validator.py
+    intelligence_persistence.py
+    decision_support.py
+    decision_feedback_service.py
+
+templates/
+    base.html
+    index.html
+    assets.html
+    support_intelligence.html
+    stored_releases.html
+    lifecycle_form.html
+    search.html
+    search_history.html
+    intelligence.html
+    intelligence_history.html
+    decision_support.html
+    error.html
+
+static/
+    style.css
+    screenshots/
+```
+
+Separating responsibilities was one of the most important architectural decisions in the project.
+
+---
+
+# Technology Stack
 
 - Python
 - Flask
@@ -2484,8 +1253,324 @@ After deployment, BryghtCentral could continue improving the Decision Support Sy
 - CI Keys
 - SSH tunneling
 - Gemini Developer API
-- Gemini REST `generateContent` endpoint
-- Pydantic
+- Gemini REST `generateContent`
+- RapidAPI
+- CISA Known Exploited Vulnerabilities catalog
+
+---
+
+# Environment Variables
+
+Create a local `.env` file.
+
+Required variables include:
+
+```text
+DB_USERNAME=
+DB_PASSWORD=
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_NAME=
+SECRET_KEY=
+
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.6-flash
+
+RAPIDAPI_KEY=
+RAPIDAPI_HOST=oss-package-security-vulnerabilities-supply-chain-api.p.rapidapi.com
+```
+
+Actual credentials must never be committed to Git.
+
+`.env.example` contains safe placeholders only.
+
+---
+
+# Installation
+
+## 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd bryan-it401-project
+```
+
+Switch to the final branch:
+
+```bash
+git switch bryan-it401-final
+```
+
+## 2. Create a Virtual Environment
+
+```bash
+python3 -m venv .venv
+```
+
+Activate on macOS / Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+## 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+## 4. Configure Environment Variables
+
+Create:
+
+```text
+.env
+```
+
+using `.env.example` as a reference.
+
+---
+
+# Database Connection
+
+When running locally, start the SSH tunnel first:
+
+```bash
+ssh -N -T \
+-o IdentitiesOnly=yes \
+-o ExitOnForwardFailure=yes \
+-L 127.0.0.1:3307:127.0.0.1:3306 \
+-i ~/.ssh/cikeys \
+-p 22 \
+YOUR_CPANEL_USERNAME@csuci.dooo.host.reclaimhosting.com
+```
+
+Keep that Terminal session open.
+
+---
+
+# Database Migrations
+
+Apply all migrations:
+
+```bash
+flask db upgrade
+```
+
+Check the current revision:
+
+```bash
+flask db current
+```
+
+Check the migration head:
+
+```bash
+flask db heads
+```
+
+The A6 decision-feedback migration is:
+
+```text
+15fd1e3b8b4e_create_decision_feedback_table.py
+```
+
+---
+
+# Running the Application
+
+Start Flask:
+
+```bash
+flask run
+```
+
+Open:
+
+```text
+http://127.0.0.1:5000
+```
+
+Primary routes include:
+
+```text
+/
+/assets
+/support-intelligence
+/stored-releases
+/stored-releases/create
+/search
+/search-history
+/intelligence
+/intelligence-history
+/decision-support
+/decision-support/<int:result_id>
+```
+
+---
+
+# Screenshots
+
+The repository includes screenshot evidence from earlier assignments and A6.
+
+A6 evidence includes:
+
+```text
+static/screenshots/a6-recommendation-interface.png
+static/screenshots/a6-alternatives-comparison.png
+static/screenshots/a6-feedback-interface.png
+static/screenshots/a6-feedback-saved.png
+static/screenshots/a6-decision-telemetry.png
+```
+
+Recommended final-project screenshots also include:
+
+- Support Intelligence with lifecycle data
+- RapidAPI CISA KEV Security Context results
+- Search and ranking
+- Generated Intelligence
+- Decision Support comparison
+- Saved feedback telemetry
+- Branded 404 page
+
+---
+
+# System Evolution Reflection
+
+## What foundation was created in A1?
+
+A1 established BryghtCentral as a reusable Flask application with shared navigation, consistent page layout, an Asset Directory, and the basic project structure used throughout the semester.
+
+The most important result was creating one application that later assignments could extend instead of building separate demonstrations.
+
+## How did A2 expand the application's information sources?
+
+A2 moved BryghtCentral beyond local application data by adding external information acquisition.
+
+It added:
+
+- API-based lifecycle information
+- Responsible scraping of Apple's public Security Releases page
+- Processing of external information
+- Source attribution
+- External-source error handling
+
+The final system later added RapidAPI CISA KEV security context as an additional source.
+
+## Why was persistence necessary in A3?
+
+Persistence allowed acquired lifecycle information to remain available across sessions and to multiple users.
+
+A3 introduced:
+
+- Cloud MySQL
+- SQLAlchemy models
+- Flask-Migrate
+- Validation
+- Duplicate prevention
+- Provenance metadata
+- CRUD
+
+Without persistence, Search and Intelligence would depend entirely on live external services.
+
+## How did A4 improve access to stored information?
+
+A4 converted the stored lifecycle database into a retrieval system.
+
+It added:
+
+- Keyword search
+- Multi-field retrieval
+- Filters
+- Ranking
+- Sorting
+- Pagination
+- Helpful no-results behavior
+- Search telemetry
+
+A4 also established the retrieval layer later reused by A5.
+
+## What intelligence was added in A5?
+
+A5 added retrieval-augmented lifecycle recommendations using Gemini.
+
+The application retrieves relevant lifecycle records, builds bounded context, generates structured intelligence, validates the output, verifies supporting record IDs, and persists successful results.
+
+Supported recommendations are:
+
+```text
+KEEP
+UPGRADE
+REPLACE
+INVESTIGATE
+```
+
+## How did A6 make the intelligence more useful to a person?
+
+A6 transformed the generated recommendation into a human-centered decision experience.
+
+It added:
+
+- Explanation
+- Supporting evidence
+- Alternatives
+- Benefits
+- Risks and tradeoffs
+- Confidence
+- Accept / reject / alternative controls
+- Usefulness rating
+- Optional comments
+- Decision telemetry
+
+This preserves human control over the final action.
+
+## Which architectural decision had the greatest effect?
+
+The most important architectural decision was separating responsibilities among:
+
+```text
+routes
+services
+models
+templates
+```
+
+A5 reused the A4 retrieval service rather than creating another search implementation.
+
+A6 reused validated A5 results rather than making another AI request.
+
+This separation reduced duplicated logic and made final-system integration much easier.
+
+## What was the most significant limitation?
+
+The most significant remaining limitation is workflow continuity.
+
+Search, Support Intelligence, Intelligence, and Decision Support all function correctly, but some transitions require users to manually navigate and re-enter context.
+
+Both test users identified this as the clearest usability improvement.
+
+The underlying lifecycle dataset is also currently concentrated on macOS and Google Chrome.
+
+## What would A7 include if four additional weeks were available?
+
+An A7 iteration would focus on improving integration and measurable outcomes rather than adding another unrelated feature.
+
+Priorities would include:
+
+- Direct `Analyze in Intelligence` actions from search results
+- One-click Support Intelligence → Intelligence handoff
+- Product/record context preserved across the workflow
+- Outcome tracking after a decision
+- Aggregate decision analytics
+- Expanded lifecycle products
+- Semantic retrieval
+- Typo tolerance
+- Authentication and roles
+- Better confidence calibration
+- Accessibility testing
+- Larger user evaluation
+
+The goal would be to make the existing workflow more continuous, measurable, and useful rather than simply increasing feature count.
 
 ---
 
@@ -2498,36 +1583,27 @@ A3 — Information Persistence                Complete
 A4 — Search and Information Retrieval       Complete
 A5 — Intelligence Generation                Complete
 A6 — Intelligent Decision Support           Complete
+Final — Integrated Web Intelligence System Complete
 ```
 
-BryghtCentral now supports the full information flow developed through the first six application assignments:
+BryghtCentral now integrates the complete information lifecycle:
 
 ```text
 Acquire
+   ↓
+Validate
    ↓
 Persist
    ↓
 Retrieve
    ↓
-Rank
-   ↓
-Build Context
-   ↓
 Generate Intelligence
    ↓
-Validate
+Support a Decision
    ↓
-Persist Generated Result
+Capture Feedback
    ↓
-Explain
-   ↓
-Compare Alternatives
-   ↓
-Human Decision
-   ↓
-Record Feedback
-   ↓
-Present
+Evaluate
 ```
 
-A6 completes BryghtCentral's human-centered decision-support layer by connecting validated intelligence to explanation, comparison, user choice, and persistent feedback.
+The Final Web Intelligence System combines acquisition, persistence, retrieval, generated intelligence, human-centered decision support, feedback, telemetry, reliability, security, and evaluation into one BryghtCentral application.
