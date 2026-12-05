@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ status_code }} | BryghtCentral
+{% endblock %}
+
+{% block content %}
+
+<section class="error-page">
+
+    <p class="eyebrow">
+        BRYGHTCENTRAL • SYSTEM MESSAGE
+    </p>
+
+    <div class="error-status">
+        {{ status_code }}
+    </div>
+
+    <h1>
+        {{ title }}
+    </h1>
+
+    <p class="error-message">
+        {{ message }}
+    </p>
+
+    <div class="error-actions">
+
+        <a
+            href="{{ url_for('index') }}"
+            class="primary-button">
+            Return Home
+        </a>
+
+        <a
+            href="{{ url_for('support_intelligence') }}"
+            class="secondary-button">
+            Support Intelligence
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -2,7 +2,7 @@ import os
 from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, render_template
 
 from extensions import db, migrate
 from routes.decision_support import (
@@ -148,6 +148,33 @@ def create_app():
         LifecycleRecord,
         SearchEvent
     )
+
+    @app.errorhandler(404)
+    def page_not_found(error):
+        return render_template(
+            "error.html",
+            status_code=404,
+            title="Page Not Found",
+            message=(
+                "The page you requested could not be found. "
+                "Use the navigation above or return to BryghtCentral."
+            )
+        ), 404
+
+    @app.errorhandler(500)
+    def internal_server_error(error):
+        db.session.rollback()
+
+        return render_template(
+            "error.html",
+            status_code=500,
+            title="Something Went Wrong",
+            message=(
+                "BryghtCentral could not complete that request. "
+                "The application is still available, so you can "
+                "return to another section and try again."
+            )
+        ), 500
 
     return app
 
